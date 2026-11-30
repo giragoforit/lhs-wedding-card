@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- [수정 1] 페이지 제목 & 카카오톡 공유 미리보기(OG 태그) 설정 -->
-  <!-- og-image.jpg는 1200x630px 가로형 이미지로 GitHub에 올리시면 가장 깔끔합니다 -->
   <title>김영호 · 이혜신, 부부가 되었습니다</title>
   <meta name="description" content="예식 없이, 부부가 되었습니다. 김영호 · 이혜신의 혼인 알림장입니다." />
   <meta property="og:type" content="website" />
@@ -16,18 +15,17 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
-  <!-- JS 로드 성공 여부 표시 (JS 실패 시에도 본문이 숨겨지지 않도록 보호) -->
   <script>document.documentElement.classList.add('js-ready');</script>
 
-  <!-- 웹폰트: Noto Serif KR / Noto Sans KR / Cormorant Garamond -->
+  <!-- 웹폰트 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
+  <!-- Supabase JS SDK (방명록 연동) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    /* =========================================
-       전체 컬러 & 타이포그래피 변수
-    ========================================= */
     :root {
       --bg-outer: #EAE6DF;
       --bg-paper: #FAF8F5;
@@ -74,7 +72,7 @@
       overflow-x: hidden;
     }
 
-    /* 은은한 스크롤 등장 애니메이션 (접근성 및 JS 오류 안전 대응) */
+    /* 스크롤 페이드인 */
     .js-ready .fade-in {
       opacity: 0;
       transform: translateY(18px);
@@ -93,7 +91,6 @@
       }
     }
 
-    /* 공통 타이포 위계 */
     .eyebrow {
       font-family: var(--font-en);
       font-size: 11px;
@@ -128,7 +125,7 @@
     }
 
     /* =========================================
-       1. 풀블리드(Full-Bleed) 메인 커버
+       1. 풀블리드 메인 커버
     ========================================= */
     .hero {
       position: relative;
@@ -164,7 +161,6 @@
       line-height: 1.8;
     }
 
-    /* 사진 위 텍스트 가독성을 위한 은은한 그라데이션 */
     .hero-scrim {
       position: absolute;
       inset: 0;
@@ -226,7 +222,7 @@
     }
 
     /* =========================================
-       2. 인사말 (넓은 여백 + 좌측 정렬 에디토리얼)
+       2. 인사말 & 양가 표기 & 연락하기
     ========================================= */
     .greeting-section {
       padding: 108px 34px 96px;
@@ -317,7 +313,7 @@
     }
 
     /* =========================================
-       3. 프로필 (두 사람을 소개합니다 — 교차 배치)
+       3. 프로필 (두 사람을 소개합니다)
     ========================================= */
     .profile-section {
       padding: 96px 28px;
@@ -417,7 +413,7 @@
     }
 
     /* =========================================
-       4. 실시간 카운터 (2026.09.04 기준)
+       4. 실시간 카운터
     ========================================= */
     .counter-section {
       padding: 88px 28px;
@@ -474,7 +470,7 @@
     }
 
     /* =========================================
-       5. 우리 두 사람의 이야기 (인터뷰 영상 임베드)
+       5. 우리 두 사람의 이야기 (인터뷰 영상)
     ========================================= */
     .interview-section {
       padding: 104px 28px;
@@ -535,7 +531,7 @@
     }
 
     /* =========================================
-       6. 에디토리얼 갤러리 (비대칭 비율 레이아웃)
+       6. 에디토리얼 갤러리
     ========================================= */
     .gallery-section {
       padding: 96px 20px 104px;
@@ -582,7 +578,6 @@
       transform: scale(1.03);
     }
 
-    /* 비대칭 비율 구성: 가로 와이드 → 세로/정사각 혼합 → 2단 세로 */
     .g-wide {
       grid-column: span 12;
       aspect-ratio: 16 / 10;
@@ -601,10 +596,198 @@
     }
 
     /* =========================================
-       7. 마음 전하실 곳 (접이식 아코디언)
+       7. 방명록 (GUESTBOOK — Supabase 실시간 연동)
+    ========================================= */
+    .guestbook-section {
+      padding: 104px 28px;
+      background-color: var(--bg-paper);
+      border-top: 0.5px solid var(--hairline);
+    }
+
+    .guestbook-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .guestbook-sub {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--ink-sub);
+      margin-top: 10px;
+    }
+
+    .gb-form {
+      background-color: var(--bg-white);
+      border: 0.5px solid var(--hairline);
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 36px;
+    }
+
+    .gb-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gb-input,
+    .gb-textarea {
+      width: 100%;
+      background-color: var(--bg-paper);
+      border: 0.5px solid var(--hairline);
+      border-radius: 4px;
+      padding: 11px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-main);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .gb-input:focus,
+    .gb-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .gb-input::placeholder,
+    .gb-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .gb-textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .gb-submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background-color: var(--ink-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .gb-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .gb-list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .gb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gb-card {
+      background-color: var(--bg-white);
+      border: 0.5px solid var(--hairline);
+      border-radius: 6px;
+      padding: 18px 20px;
+      text-align: left;
+    }
+
+    .gb-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .gb-author {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-main);
+    }
+
+    .gb-card-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gb-date {
+      font-family: var(--font-en);
+      font-size: 12.5px;
+      letter-spacing: 0.5px;
+      color: var(--ink-muted);
+    }
+
+    .gb-del-btn {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .gb-del-btn:hover {
+      color: var(--ink-main);
+    }
+
+    .gb-msg {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--ink-sub);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .gb-empty {
+      text-align: center;
+      padding: 36px 16px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-muted);
+      border-top: 0.5px solid var(--hairline);
+      border-bottom: 0.5px solid var(--hairline);
+    }
+
+    .gb-more-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background-color: transparent;
+      border: 0.5px solid rgba(31, 30, 28, 0.22);
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+
+    /* =========================================
+       8. 마음 전하실 곳
     ========================================= */
     .account-section {
       padding: 104px 32px;
+      background-color: var(--bg-white);
       border-top: 0.5px solid var(--hairline);
       text-align: center;
     }
@@ -706,7 +889,7 @@
 
     .copy-btn {
       flex-shrink: 0;
-      background-color: var(--bg-white);
+      background-color: var(--bg-paper);
       border: 0.5px solid rgba(31, 30, 28, 0.22);
       color: var(--ink-main);
       padding: 7px 14px;
@@ -721,7 +904,7 @@
     }
 
     /* =========================================
-       8. 푸터
+       9. 푸터
     ========================================= */
     footer {
       padding: 64px 32px 96px;
@@ -759,7 +942,7 @@
     }
 
     /* =========================================
-       우측 하단 BGM ON/OFF 플로팅 버튼
+       우측 하단 BGM 플로팅 버튼
     ========================================= */
     .bgm-btn {
       position: fixed;
@@ -779,7 +962,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.2s ease, background-color 0.25s ease;
+      transition: transform 0.2s ease;
     }
 
     .bgm-btn:active {
@@ -799,19 +982,14 @@
       height: 5px;
       background-color: var(--ink-muted);
       border-radius: 1px;
-      transition: height 0.2s ease, background-color 0.2s ease;
     }
 
     .bgm-btn.playing .bgm-bars span {
       background-color: var(--ink-main);
       animation: eqBounce 0.9s ease-in-out infinite;
     }
-    .bgm-btn.playing .bgm-bars span:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-    .bgm-btn.playing .bgm-bars span:nth-child(3) {
-      animation-delay: 0.4s;
-    }
+    .bgm-btn.playing .bgm-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .bgm-btn.playing .bgm-bars span:nth-child(3) { animation-delay: 0.4s; }
 
     @keyframes eqBounce {
       0%, 100% { height: 4px; }
@@ -826,7 +1004,7 @@
     }
 
     /* =========================================
-       연락하기 팝업 모달
+       연락하기 & 방명록 삭제 공통 모달
     ========================================= */
     .contact-modal {
       display: none;
@@ -858,7 +1036,7 @@
     .contact-sheet-header {
       position: relative;
       text-align: center;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
     }
 
     .contact-sheet-title {
@@ -947,8 +1125,46 @@
       background-color: var(--bg-band);
     }
 
+    /* 삭제 확인 모달 내부 */
+    .del-modal-desc {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-sub);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .del-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .del-cancel-btn {
+      padding: 11px;
+      background-color: var(--bg-band);
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+
+    .del-confirm-btn {
+      padding: 11px;
+      background-color: var(--ink-main);
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
     /* =========================================
-       갤러리 라이트박스 (닫기 + 좌우 넘기기 + 카운터)
+       갤러리 라이트박스 모달
     ========================================= */
     .lightbox {
       display: none;
@@ -1064,7 +1280,6 @@
          1. 풀블리드 메인 커버
     ========================================= -->
     <header class="hero">
-      <!-- [수정 2] GitHub에 main.jpg 파일을 올리면 풀블리드 배경 사진으로 표시됩니다 -->
       <img src="main.jpg" alt="김영호, 이혜신 메인 사진" class="hero-img" fetchpriority="high"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
       <div class="hero-placeholder" style="display:none;">
@@ -1104,7 +1319,7 @@
 
       <p class="greeting-sign">김영호 · 이혜신 드림</p>
 
-      <!-- [수정 3] 양가 가족 성함 -->
+      <!-- [수정 2] 양가 가족 성함 -->
       <div class="family-block">
         <div class="family-row">
           <span class="family-parents">신랑아버지 · 신랑어머니</span>
@@ -1135,7 +1350,7 @@
         <h2 class="section-heading">두 사람을 소개합니다.</h2>
       </div>
 
-      <!-- [수정 4-1] 신랑 프로필 (사진: groom.jpg, 생년월일, 소개글) -->
+      <!-- [수정 3-1] 신랑 프로필 -->
       <article class="profile-card">
         <div class="profile-photo">
           <img src="groom.jpg" alt="신랑 김영호" loading="lazy"
@@ -1158,7 +1373,7 @@
         </div>
       </article>
 
-      <!-- [수정 4-2] 신부 프로필 (사진: bride.jpg, 생년월일, 소개글) -->
+      <!-- [수정 3-2] 신부 프로필 -->
       <article class="profile-card reverse">
         <div class="profile-info">
           <div class="profile-name-row">
@@ -1223,7 +1438,6 @@
       </p>
 
       <div class="video-frame" id="videoFrame">
-        <!-- 하단 스크립트 [수정 5]에 유튜브 링크를 넣으면 플레이어가 자동으로 표시됩니다 -->
         <div id="yt-player"></div>
         <div class="video-placeholder" id="videoPlaceholder">
           <div class="video-placeholder-icon">
@@ -1241,7 +1455,7 @@
     </section>
 
     <!-- =========================================
-         6. 에디토리얼 갤러리 (photo1.jpg ~ photo5.jpg)
+         6. 에디토리얼 갤러리
     ========================================= -->
     <section class="gallery-section fade-in">
       <div class="gallery-header">
@@ -1252,7 +1466,6 @@
         <span class="gallery-hint">사진을 누르면 크게 볼 수 있어요</span>
       </div>
 
-      <!-- [수정 6] 사진 파일을 GitHub에 올리면 자동 반영됩니다 (추가/삭제 자유) -->
       <div class="editorial-grid" id="galleryGrid">
         <div class="gallery-item g-wide" onclick="openLightbox(0)">
           <img src="photo1.jpg" alt="웨딩 사진 1" loading="lazy"
@@ -1283,7 +1496,42 @@
     </section>
 
     <!-- =========================================
-         7. 마음 전하실 곳
+         7. 방명록 (GUESTBOOK — Supabase 연동)
+    ========================================= -->
+    <section class="guestbook-section fade-in">
+      <div class="guestbook-header">
+        <p class="eyebrow">GUESTBOOK</p>
+        <h2 class="section-heading">축하의 마음 남기기</h2>
+        <p class="guestbook-sub">두 사람의 새로운 출발에 따뜻한 한마디를 남겨주세요.</p>
+      </div>
+
+      <!-- 작성 폼 -->
+      <form class="gb-form" id="gbForm" onsubmit="submitGuestbook(event)">
+        <div class="gb-inputs-row">
+          <input type="text" class="gb-input" id="gbName" placeholder="이름" maxlength="20" required />
+          <input type="password" class="gb-input" id="gbPassword" placeholder="비밀번호 (삭제용)" maxlength="20" required />
+        </div>
+        <textarea class="gb-textarea" id="gbMessage" placeholder="축하 메시지를 남겨주세요 (최대 300자)" maxlength="300" required></textarea>
+        <button type="submit" class="gb-submit-btn" id="gbSubmitBtn">축하 글 남기기</button>
+      </form>
+
+      <!-- 목록 영역 -->
+      <div class="gb-list-meta">
+        <span>남겨주신 마음</span>
+        <span id="gbCount">0개</span>
+      </div>
+
+      <div class="gb-list" id="gbList">
+        <div class="gb-empty">방명록을 불러오는 중입니다...</div>
+      </div>
+
+      <button type="button" class="gb-more-btn" id="gbMoreBtn" style="display:none;" onclick="showMoreGuestbook()">
+        더 보기
+      </button>
+    </section>
+
+    <!-- =========================================
+         8. 마음 전하실 곳
     ========================================= -->
     <section class="account-section fade-in">
       <h2 class="section-heading">마음 전하실 곳</h2>
@@ -1292,7 +1540,7 @@
         전하고 싶으신 분들을 위해 남겨둡니다.
       </p>
 
-      <!-- [수정 7] 실제 은행명과 계좌번호로 바꿔주세요 (복사 시 은행명 + 숫자 포함) -->
+      <!-- [수정 7] 실제 은행명과 계좌번호로 바꿔주세요 -->
       <div class="accordion">
         <button type="button" class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
           <span>신랑 측 계좌번호</span>
@@ -1306,15 +1554,6 @@
             </div>
             <button type="button" class="copy-btn" onclick="copyText('카카오뱅크 3333000000000', '계좌번호가 복사되었습니다.')">복사</button>
           </div>
-          <!-- 부모님 계좌 추가 시 아래 블록의 주석을 풀어 사용하세요
-          <div class="account-row">
-            <div>
-              <div class="account-owner">아버지 성함</div>
-              <div class="account-number">국민은행 000000-00-000000</div>
-            </div>
-            <button type="button" class="copy-btn" onclick="copyText('국민은행 00000000000000', '계좌번호가 복사되었습니다.')">복사</button>
-          </div>
-          -->
         </div>
       </div>
 
@@ -1336,7 +1575,7 @@
     </section>
 
     <!-- =========================================
-         8. 푸터
+         9. 푸터
     ========================================= -->
     <footer>
       <button type="button" class="share-btn" onclick="copyText(window.location.href, '알림장 주소가 복사되었습니다.')">
@@ -1359,7 +1598,7 @@
 
   <!-- =========================================
        연락하기 팝업 모달
-       [수정 8] 이름과 tel: / sms: 뒤의 전화번호를 실제로 수정하세요
+       [수정 8] 이름과 전화번호를 실제로 수정하세요
   ========================================= -->
   <div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" onclick="handleModalBackdrop(event, closeContactModal)">
     <div class="contact-sheet">
@@ -1368,7 +1607,6 @@
         <button type="button" class="modal-close-x" aria-label="닫기" onclick="closeContactModal()">&times;</button>
       </div>
 
-      <!-- 신랑측 -->
       <div class="contact-group">
         <div class="contact-group-title">신랑측</div>
 
@@ -1418,7 +1656,6 @@
         </div>
       </div>
 
-      <!-- 신부측 -->
       <div class="contact-group">
         <div class="contact-group-title">신부측</div>
 
@@ -1471,6 +1708,24 @@
   </div>
 
   <!-- =========================================
+       방명록 삭제 비밀번호 입력 모달
+  ========================================= -->
+  <div class="contact-modal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" onclick="handleModalBackdrop(event, closeDeleteModal)">
+    <div class="contact-sheet" style="max-width: 320px;">
+      <div class="contact-sheet-header" style="padding-bottom: 12px;">
+        <h3 class="contact-sheet-title" id="deleteModalTitle">방명록 삭제</h3>
+        <button type="button" class="modal-close-x" aria-label="닫기" onclick="closeDeleteModal()">&times;</button>
+      </div>
+      <p class="del-modal-desc">작성 시 입력한 비밀번호를 입력해 주세요.</p>
+      <input type="password" class="gb-input" id="deletePwInput" placeholder="비밀번호" />
+      <div class="del-modal-actions">
+        <button type="button" class="del-cancel-btn" onclick="closeDeleteModal()">취소</button>
+        <button type="button" class="del-confirm-btn" onclick="confirmDeleteGuestbook()">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
        갤러리 라이트박스 모달
   ========================================= -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
@@ -1490,9 +1745,14 @@
 
   <script>
     /* =========================================
+       Supabase 방명록 연동 설정 (연결 완료)
+    ========================================= */
+    const SUPABASE_URL = 'https://zgfodeackbxzmutsdrzi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_q_eOACoh3Fuy2-PjhmGBFw_UabZNee3';
+    const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    /* =========================================
        [수정 5] 유튜브 일부공개 인터뷰 영상 주소
-       예: 'https://youtu.be/dQw4w9WgXcQ' 또는 'https://www.youtube.com/watch?v=...'
-       따옴표 안에 유튜브 링크를 통째로 붙여넣으시면 됩니다.
     ========================================= */
     const YOUTUBE_URL = '';
 
@@ -1500,7 +1760,175 @@
     const MARRIAGE_DATE = new Date('2026-09-04T00:00:00+09:00');
 
     /* -----------------------------------------
-       1. 실시간 일/시간/분/초 카운터
+       1. 방명록 조회 / 작성 / 삭제 (Supabase)
+    ----------------------------------------- */
+    let allEntries = [];
+    let visibleCount = 5;
+    let pendingDeleteId = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatGbDate(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}.${m}.${day}`;
+    }
+
+    function renderGuestbook() {
+      const listEl = document.getElementById('gbList');
+      const countEl = document.getElementById('gbCount');
+      const moreBtn = document.getElementById('gbMoreBtn');
+
+      countEl.textContent = `${allEntries.length}개`;
+
+      if (allEntries.length === 0) {
+        listEl.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨주세요.</div>';
+        moreBtn.style.display = 'none';
+        return;
+      }
+
+      const slice = allEntries.slice(0, visibleCount);
+      listEl.innerHTML = slice.map((item) => `
+        <article class="gb-card">
+          <div class="gb-card-top">
+            <span class="gb-author">${escapeHtml(item.name)}</span>
+            <div class="gb-card-right">
+              <span class="gb-date">${formatGbDate(item.created_at)}</span>
+              <button type="button" class="gb-del-btn" aria-label="글 삭제" onclick="openDeleteModal(${item.id})">&times;</button>
+            </div>
+          </div>
+          <p class="gb-msg">${escapeHtml(item.message)}</p>
+        </article>
+      `).join('');
+
+      moreBtn.style.display = allEntries.length > visibleCount ? 'block' : 'none';
+    }
+
+    function showMoreGuestbook() {
+      visibleCount += 5;
+      renderGuestbook();
+    }
+
+    async function loadGuestbook() {
+      const listEl = document.getElementById('gbList');
+      if (!sbClient) {
+        listEl.innerHTML = '<div class="gb-empty">방명록 연결을 초기화하지 못했습니다.</div>';
+        return;
+      }
+
+      const { data, error } = await sbClient
+        .from('guestbook')
+        .select('id, name, message, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Guestbook load error:', error);
+        listEl.innerHTML = '<div class="gb-empty">방명록을 불러오지 못했습니다. (Supabase 테이블 설정을 확인해 주세요)</div>';
+        return;
+      }
+
+      allEntries = data || [];
+      renderGuestbook();
+    }
+
+    async function submitGuestbook(event) {
+      event.preventDefault();
+      if (!sbClient) return;
+
+      const nameInput = document.getElementById('gbName');
+      const pwInput = document.getElementById('gbPassword');
+      const msgInput = document.getElementById('gbMessage');
+      const submitBtn = document.getElementById('gbSubmitBtn');
+
+      const name = nameInput.value.trim();
+      const password = pwInput.value.trim();
+      const message = msgInput.value.trim();
+
+      if (!name || !password || !message) {
+        showToast('이름, 비밀번호, 내용을 모두 입력해 주세요.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '등록 중...';
+
+      const { error } = await sbClient
+        .from('guestbook')
+        .insert([{ name, password, message }]);
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = '축하 글 남기기';
+
+      if (error) {
+        console.error('Guestbook insert error:', error);
+        showToast('등록에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      nameInput.value = '';
+      pwInput.value = '';
+      msgInput.value = '';
+      showToast('소중한 축하 메시지가 등록되었습니다.');
+      await loadGuestbook();
+    }
+
+    function openDeleteModal(id) {
+      pendingDeleteId = id;
+      const pwInput = document.getElementById('deletePwInput');
+      pwInput.value = '';
+      document.getElementById('deleteModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => pwInput.focus(), 50);
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      document.getElementById('deleteModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function confirmDeleteGuestbook() {
+      if (!sbClient || pendingDeleteId === null) return;
+      const pw = document.getElementById('deletePwInput').value.trim();
+      if (!pw) {
+        showToast('비밀번호를 입력해 주세요.');
+        return;
+      }
+
+      const { data, error } = await sbClient.rpc('delete_guestbook_entry', {
+        entry_id: pendingDeleteId,
+        entry_pw: pw
+      });
+
+      if (error) {
+        console.error('Guestbook delete error:', error);
+        showToast('삭제 처리 중 오류가 발생했습니다.');
+        return;
+      }
+
+      if (data === true) {
+        closeDeleteModal();
+        showToast('방명록이 삭제되었습니다.');
+        await loadGuestbook();
+      } else {
+        showToast('비밀번호가 일치하지 않습니다.');
+      }
+    }
+
+    loadGuestbook();
+
+    /* -----------------------------------------
+       2. 실시간 일/시간/분/초 카운터
     ----------------------------------------- */
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -1527,7 +1955,7 @@
     setInterval(updateCounter, 1000);
 
     /* -----------------------------------------
-       2. 스크롤 페이드인 (안전장치 포함)
+       3. 스크롤 페이드인
     ----------------------------------------- */
     const fadeEls = document.querySelectorAll('.fade-in');
     if ('IntersectionObserver' in window) {
@@ -1545,7 +1973,7 @@
     }
 
     /* -----------------------------------------
-       3. BGM 재생 제어 (첫 터치 자동 재생 + ON/OFF 버튼)
+       4. BGM 재생 제어
     ----------------------------------------- */
     const bgmAudio = document.getElementById('bgmAudio');
     const bgmBtn = document.getElementById('bgmBtn');
@@ -1561,11 +1989,7 @@
       if (isPlaying || userMuted) return;
       const playPromise = bgmAudio.play();
       if (playPromise !== undefined) {
-        playPromise.then(() => {
-          syncBgmUi(true);
-        }).catch(() => {
-          // 모바일 자동재생 정책으로 막힌 경우 첫 터치 대기
-        });
+        playPromise.then(() => syncBgmUi(true)).catch(() => {});
       }
     }
 
@@ -1596,7 +2020,6 @@
       }
     }
 
-    // 페이지 로드 시 자동재생 시도 + 실패 시 첫 터치/클릭에 시작
     window.addEventListener('load', tryStartBgm);
     function handleFirstGesture(e) {
       if (e.target.closest('#bgmBtn') || e.target.closest('#videoFrame')) return;
@@ -1608,7 +2031,7 @@
     document.addEventListener('touchstart', handleFirstGesture, { passive: true });
 
     /* -----------------------------------------
-       4. 유튜브 일부공개 영상 임베드 (재생 시 BGM 자동 일시정지)
+       5. 유튜브 일부공개 영상 임베드
     ----------------------------------------- */
     function extractYouTubeId(input) {
       if (!input) return '';
@@ -1635,7 +2058,6 @@
           },
           events: {
             onStateChange: function (event) {
-              // 영상 재생 시작 시 BGM 자동 일시정지
               if (event.data === YT.PlayerState.PLAYING) {
                 pauseBgmForVideo();
               }
@@ -1646,7 +2068,7 @@
     }
 
     /* -----------------------------------------
-       5. 연락하기 팝업 모달
+       6. 연락하기 팝업 모달
     ----------------------------------------- */
     const contactModal = document.getElementById('contactModal');
     function openContactModal() {
@@ -1664,7 +2086,7 @@
     }
 
     /* -----------------------------------------
-       6. 갤러리 라이트박스 (닫기, 좌우 넘기기, 스와이프)
+       7. 갤러리 라이트박스
     ----------------------------------------- */
     const galleryImgs = Array.from(document.querySelectorAll('#galleryGrid .gallery-item img'));
     const lightbox = document.getElementById('lightbox');
@@ -1701,11 +2123,11 @@
       renderLightbox();
     }
 
-    // 키보드 지원 (ESC, 좌/우 화살표)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (lightbox.classList.contains('active')) closeLightbox();
         if (contactModal.classList.contains('active')) closeContactModal();
+        if (document.getElementById('deleteModal').classList.contains('active')) closeDeleteModal();
       }
       if (lightbox.classList.contains('active')) {
         if (e.key === 'ArrowLeft') moveLightbox(-1);
@@ -1713,7 +2135,6 @@
       }
     });
 
-    // 모바일 좌우 스와이프 지원
     let touchStartX = 0;
     const lightboxStage = document.getElementById('lightboxStage');
     lightboxStage.addEventListener('touchstart', (e) => {
@@ -1727,7 +2148,7 @@
     }, { passive: true });
 
     /* -----------------------------------------
-       7. 계좌 아코디언 & 클립보드 복사
+       8. 계좌 아코디언 & 클립보드 복사
     ----------------------------------------- */
     function toggleAccordion(btn) {
       const parent = btn.parentElement;
