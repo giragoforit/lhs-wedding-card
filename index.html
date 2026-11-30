@@ -1,1 +1,725 @@
-테스트 페이지 입니다.
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <!-- [수정 1] 브라우저 탭 제목 & 카카오톡 공유 시 뜨는 미리보기(썸네일) 설정 -->
+  <title>신랑이름 ♥ 신부이름, 부부가 되었습니다</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="신랑이름 ♥ 신부이름, 부부가 되었습니다" />
+  <meta property="og:description" content="결혼식은 따로 올리지 않지만, 소중한 분들께 저희의 새로운 출발을 알립니다." />
+  <meta property="og:image" content="https://lhs-wedding-card.vercel.app/main.jpg" />
+
+  <!-- 구글 폰트 (명조체 + 깔끔한 고딕체 + 영문 세리프) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       [수정 2] 전체 색상 및 폰트 테마 설정
+       원하는 색상 코드로 바꾸면 전체 분위기가 바뀝니다.
+    ========================================= */
+    :root {
+      --bg-outer: #EFECE7;      /* PC로 봤을 때 바깥 배경색 */
+      --bg-card: #FAF8F5;       /* 알림장 기본 배경색 (따뜻한 아이보리) */
+      --bg-sub: #F2EEE8;        /* 포인트 박스 배경색 */
+      --text-main: #2C2A29;     /* 기본 진한 글씨색 */
+      --text-sub: #6E6A66;      /* 보조 회색 글씨 */
+      --accent: #9C836B;        /* 포인트 베이지/브라운 색상 */
+      --border: #E5DFD7;        /* 얇은 구분선 색상 */
+      --font-serif: 'Noto Serif KR', serif;
+      --font-sans: 'Noto Sans KR', sans-serif;
+      --font-en: 'Cormorant Garamond', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-serif);
+      line-height: 1.8;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* 모바일 기준 중앙 정렬 컨테이너 */
+    .container {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-card);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 섹션 공통 여백 & 스크롤 등장 효과 */
+    section {
+      padding: 64px 28px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    section:last-of-type {
+      border-bottom: none;
+    }
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sec-en {
+      font-family: var(--font-en);
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+    }
+
+    /* 1. 메인 커버 영역 */
+    .hero {
+      padding: 56px 24px 60px;
+    }
+    .hero-tag {
+      font-family: var(--font-en);
+      font-size: 12px;
+      letter-spacing: 3.5px;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .hero-names {
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      margin-bottom: 24px;
+    }
+    .hero-names span {
+      font-family: var(--font-en);
+      font-style: italic;
+      font-size: 20px;
+      color: var(--accent);
+      margin: 0 8px;
+    }
+    .hero-photo-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background-color: var(--bg-sub);
+      border-radius: 140px 140px 8px 8px; /* 아치형 프레임 */
+      overflow: hidden;
+      margin: 0 auto 28px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .hero-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-placeholder {
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .hero-date {
+      font-family: var(--font-en);
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--text-sub);
+    }
+
+    /* 2. 인사말 영역 */
+    .greeting-text {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      line-height: 2.1;
+      margin-bottom: 32px;
+      word-break: keep-all;
+    }
+    .family-box {
+      background-color: var(--bg-sub);
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 2;
+    }
+    .family-box strong {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .family-box span {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: 0 4px;
+    }
+
+    /* 3. 부부가 된 날 카운터 */
+    .counter-box {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 20px;
+    }
+    .counter-label {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+    .counter-days {
+      font-family: var(--font-en);
+      font-size: 36px;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+    .counter-days span {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--text-main);
+      margin-left: 4px;
+    }
+
+    /* 4. 우리의 이야기 (타임라인) */
+    .timeline {
+      text-align: left;
+      border-left: 1px solid var(--border);
+      margin-left: 12px;
+      padding-left: 22px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-item::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      background-color: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      left: -27px;
+      top: 7px;
+    }
+    .tl-date {
+      font-family: var(--font-en);
+      font-size: 14px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+    .tl-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 2px 0 4px;
+    }
+    .tl-desc {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* 5. 갤러리 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .gallery-item {
+      aspect-ratio: 1 / 1;
+      background-color: var(--bg-sub);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    .gallery-item:hover img {
+      transform: scale(1.04);
+    }
+
+    /* 6. 마음 전하실 곳 (접이식 아코디언) */
+    .account-desc {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+      word-break: keep-all;
+    }
+    .accordion {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      text-align: left;
+    }
+    .accordion-header {
+      width: 100%;
+      padding: 15px 18px;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .accordion-arrow {
+      font-size: 12px;
+      color: var(--accent);
+      transition: transform 0.25s ease;
+    }
+    .accordion.open .accordion-arrow {
+      transform: rotate(180deg);
+    }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background-color: #FCFBF9;
+    }
+    .accordion.open .accordion-body {
+      max-height: 240px;
+      border-top: 1px solid var(--border);
+    }
+    .account-row {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      border-bottom: 1px solid #F0ECE6;
+    }
+    .account-row:last-child {
+      border-bottom: none;
+    }
+    .account-info .name {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+    .copy-btn {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+    .copy-btn:active {
+      background-color: var(--border);
+    }
+
+    /* 7. 축하 하트 버튼 & 방명록 예고 영역 */
+    .heart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 12px 26px;
+      border-radius: 30px;
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 14px;
+    }
+    .heart-btn:active {
+      transform: scale(0.95);
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .heart-count {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* 푸터 & 공유 버튼 */
+    footer {
+      padding: 40px 24px 52px;
+      text-align: center;
+      background-color: var(--bg-sub);
+    }
+    .share-btn {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+    .footer-copy {
+      font-family: var(--font-en);
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--text-sub);
+    }
+
+    /* 사진 확대 보기 모달 (Lightbox) */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal img {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 6px;
+    }
+
+    /* 복사 완료 알림 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: rgba(44, 42, 41, 0.92);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 1100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+
+    <!-- =========================================
+         1. 메인 커버 영역
+    ========================================= -->
+    <section class="hero fade-in">
+      <p class="hero-tag">MARRIAGE ANNOUNCEMENT</p>
+      <!-- [수정 3] 신랑 & 신부 이름 -->
+      <h1 class="hero-names">신랑이름<span>&amp;</span>신부이름</h1>
+
+      <div class="hero-photo-wrap">
+        <!-- GitHub에 main.jpg를 올리면 자동으로 사진이 표시됩니다 -->
+        <img src="main.jpg" alt="메인 웨딩 사진"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="photo-placeholder" style="display:none;">
+          메인 사진 영역<br />(GitHub에 <b>main.jpg</b> 파일을 올리면<br />자동으로 표시됩니다)
+        </div>
+      </div>
+
+      <p class="hero-subtitle">우리, 부부가 되었습니다</p>
+      <!-- [수정 4] 혼인신고일 또는 기념일 텍스트 -->
+      <p class="hero-date">2026. 11. 30</p>
+    </section>
+
+    <!-- =========================================
+         2. 인사말 영역
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">INVITATION &amp; NEWS</p>
+      <h2 class="sec-title">소중한 분들께 전하는 소식</h2>
+      <!-- [수정 5] 인사말 문구 -->
+      <p class="greeting-text">
+        서로의 평범한 일상이 특별해지는 순간들을 지나<br />
+        이제 두 사람이 부부라는 이름으로<br />
+        같은 방향을 바라보며 걸어가려 합니다.<br /><br />
+        따로 예식은 올리지 않기로 결정하여<br />
+        직접 모시지 못하는 아쉬움이 크지만,<br />
+        멀리서 보내주시는 따뜻한 축복과 응원을<br />
+        마음 깊이 간직하며 예쁘게 잘 살겠습니다.
+      </p>
+
+      <!-- 양가 부모님 성함 (원치 않으시면 이 div 블록 전체를 지우셔도 됩니다) -->
+      <div class="family-box">
+        <div><strong>신랑부 · 신랑모</strong><span>의 아들</span><strong>신랑이름</strong></div>
+        <div><strong>신부부 · 신부모</strong><span>의 딸</span><strong>신부이름</strong></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         3. 부부가 된 날 카운터
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">OUR NEW CHAPTER</p>
+      <div class="counter-box">
+        <p class="counter-label">우리가 부부로 함께한 지</p>
+        <div class="counter-days" id="days-counter">D+1<span>일째</span></div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         4. 두 사람의 이야기 (타임라인)
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">OUR STORY</p>
+      <h2 class="sec-title">우리가 걸어온 시간</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="tl-date">2023. 05</div>
+          <div class="tl-title">설레는 첫 만남</div>
+          <p class="tl-desc">우연한 자리에서 만나 밤새 대화가 끊이지 않았던 날, 우리의 이야기가 시작되었습니다.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">2026. 08</div>
+          <div class="tl-title">평생을 약속한 날</div>
+          <p class="tl-desc">화려한 이벤트보다 서로의 진심을 담아 앞으로의 계절을 함께하자고 약속했습니다.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="tl-date">2026. 11</div>
+          <div class="tl-title">부부가 되다</div>
+          <p class="tl-desc">예식 대신 둘만의 따뜻한 보금자리에서 새로운 인생의 2막을 시작합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         5. 갤러리 (photo1.jpg ~ photo4.jpg)
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">GALLERY</p>
+      <h2 class="sec-title">함께 담은 순간들</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item" onclick="openModal('photo1.jpg')">
+          <img src="photo1.jpg" alt="사진 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="photo-placeholder" style="display:none;">photo1.jpg</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('photo2.jpg')">
+          <img src="photo2.jpg" alt="사진 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="photo-placeholder" style="display:none;">photo2.jpg</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('photo3.jpg')">
+          <img src="photo3.jpg" alt="사진 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="photo-placeholder" style="display:none;">photo3.jpg</div>
+        </div>
+        <div class="gallery-item" onclick="openModal('photo4.jpg')">
+          <img src="photo4.jpg" alt="사진 4" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <div class="photo-placeholder" style="display:none;">photo4.jpg</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         6. 마음 전하실 곳 (접이식 계좌번호)
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">CONGRATULATIONS</p>
+      <h2 class="sec-title">마음 전하실 곳</h2>
+      <p class="account-desc">
+        축하의 마음을 전하고 싶으신 분들을 위해<br />조심스럽게 계좌번호를 남깁니다.
+      </p>
+
+      <!-- 신랑 측 계좌 -->
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>신랑 측 계좌번호 보기</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="account-row">
+            <div class="account-info">
+              <div class="name">신랑 신랑이름</div>
+              <div>카카오뱅크 3333-00-0000000</div>
+            </div>
+            <button class="copy-btn" onclick="copyText('3333000000000', '계좌번호가 복사되었습니다.')">복사</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 신부 측 계좌 -->
+      <div class="accordion">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>신부 측 계좌번호 보기</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="account-row">
+            <div class="account-info">
+              <div class="name">신부 신부이름</div>
+              <div>토스뱅크 1000-0000-0000</div>
+            </div>
+            <button class="copy-btn" onclick="copyText('100000000000', '계좌번호가 복사되었습니다.')">복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         7. 축하 하트 & 방명록 (추후 Supabase 연동 위치)
+    ========================================= -->
+    <section class="fade-in">
+      <p class="sec-en">SEND LOVE</p>
+      <h2 class="sec-title">두 사람의 시작을 축하해 주세요</h2>
+      <button class="heart-btn" onclick="addHeart()">
+        ♥ 축하해요
+      </button>
+      <p class="heart-count">따뜻한 축하가 <strong id="heart-num">0</strong>번 모였어요</p>
+
+      <!-- ※ 추후 친구분이 방명록을 원하시면 바로 이 아래에 Supabase 방명록 코드를 붙이면 됩니다 -->
+    </section>
+
+    <!-- =========================================
+         8. 푸터 및 링크 복사
+    ========================================= -->
+    <footer>
+      <button class="share-btn" onclick="copyText(window.location.href, '알림장 주소가 복사되었습니다.')">
+        혼인 알림장 주소 복사하기
+      </button>
+      <p class="footer-copy">THANK YOU FOR CELEBRATING WITH US</p>
+    </footer>
+
+  </main>
+
+  <!-- 사진 확대 모달 -->
+  <div class="modal" id="imgModal" onclick="closeModal()">
+    <img id="modalImg" src="" alt="확대 사진" />
+  </div>
+
+  <!-- 복사 완료 알림 창 -->
+  <div class="toast" id="toast">복사되었습니다.</div>
+
+  <script>
+    // =========================================
+    // [수정 6] 부부가 된 기준 날짜 (YYYY-MM-DD 형식)
+    // =========================================
+    const START_DATE = '2026-11-30';
+
+    // 1. D+Day 자동 계산
+    function updateDayCounter() {
+      const start = new Date(START_DATE);
+      const today = new Date();
+      // 시간 오차 제거
+      start.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+      const el = document.getElementById('days-counter');
+      if (diff >= 1) {
+        el.innerHTML = `D+${diff}<span>일째</span>`;
+      } else {
+        el.innerHTML = `D${diff - 1}<span>일 남음</span>`;
+      }
+    }
+    updateDayCounter();
+
+    // 2. 스크롤 시 부드럽게 나타나는 효과
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+
+    // 3. 계좌번호 아코디언 열기/닫기
+    function toggleAccordion(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    // 4. 클립보드 복사 및 토스트 메시지 표시
+    function copyText(text, message) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(message);
+      }).catch(() => {
+        // 구형 브라우저 대비
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(message);
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // 5. 갤러리 이미지 확대 보기
+    function openModal(src) {
+      const modal = document.getElementById('imgModal');
+      const modalImg = document.getElementById('modalImg');
+      modalImg.src = src;
+      modal.classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('active');
+    }
+
+    // 6. 축하 하트 카운터 (임시 로컬 동작 — 추후 Supabase 연결 가능)
+    let hearts = 0;
+    function addHeart() {
+      hearts += 1;
+      document.getElementById('heart-num').textContent = hearts;
+      showToast('따뜻한 축하 감사합니다 ♥');
+    }
+  </script>
+</body>
+</html>
