@@ -15,34 +15,35 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
-  <!-- JS 로드 확인 (오류 시 본문이 숨겨지지 않도록 보호) -->
+  <!-- JS 로드 성공 여부 표시 (JS 오류 시에도 본문 노출 보장) -->
   <script>document.documentElement.classList.add('js-ready');</script>
 
   <!-- 웹폰트: Cormorant Garamond / Noto Serif KR (400,500,600) / Pretendard -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
 
   <style>
     /* =========================================
-       다크 시네마틱 팔레트 (Dark Cinematic Romance)
+       시네마틱 다크 틸 & 앤티크 + 딥 와인 컬러 시스템
     ========================================= */
     :root {
       --bg-outer: #0B1517;
       --bg-paper: #122327;
-      --bg-band: #192D31;
+      --bg-band: #182C30;
       --bg-card: #20383C;
+      --bg-card-deep: #172B2F;
       --ink-main: #E9E2D4;
-      --ink-sub: #B8BDB7;
+      --ink-sub: #B8BEB9;
       --ink-muted: #9AA39E;
       --accent: #C0A078;
       --wine: #75444A;
-      --wine-soft: #9E5E66;
-      --hairline: rgba(233, 226, 212, 0.16);
-      --hairline-soft: rgba(233, 226, 212, 0.08);
+      --wine-light: #9E5E66;
+      --hairline: rgba(233, 226, 212, 0.14);
+      --hairline-strong: rgba(233, 226, 212, 0.24);
       --font-serif: 'Noto Serif KR', serif;
-      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-en: 'Cormorant Garamond', serif;
     }
 
@@ -70,35 +71,34 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    body.intro-lock {
-      overflow: hidden;
-    }
-
     .container {
       width: 100%;
       max-width: 440px;
       background-color: var(--bg-paper);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
       position: relative;
       overflow-x: hidden;
     }
 
-    /* 은은한 한지(종이 섬유) 텍스처 오버레이 */
-    .paper-texture {
+    /* 은은한 한지 질감 오버레이 */
+    .container::before {
+      content: '';
       position: fixed;
       inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
       pointer-events: none;
       z-index: 800;
-      opacity: 0.04;
+      opacity: 0.038;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* 스크롤 떠오름(Stagger Reveal) 애니메이션 */
+    /* 스크롤 떠오름 애니메이션 (Stagger Reveal) */
     .js-ready .reveal {
       opacity: 0;
-      transform: translateY(26px);
-      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(28px);
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .js-ready .reveal.visible {
       opacity: 1;
@@ -123,24 +123,26 @@
       letter-spacing: 3.4px;
       color: var(--accent);
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .section-heading {
       font-size: 22px;
       font-weight: 400;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       line-height: 1.45;
       color: var(--ink-main);
     }
 
-    .wine-seal-dot {
+    /* 딥 와인 인장 장식 */
+    .seal-dot {
       display: inline-block;
       width: 5px;
       height: 5px;
+      border-radius: 50%;
       background-color: var(--wine);
-      border: 1px solid var(--wine-soft);
-      transform: rotate(45deg);
+      box-shadow: 0 0 0 3px rgba(117, 68, 74, 0.22);
+      vertical-align: middle;
     }
 
     .placeholder-box {
@@ -160,18 +162,21 @@
     }
 
     /* =========================================
-       0. 인트로 오프닝 (OUR NEW CHAPTER · 약 1.6초)
+       0. 인트로 오프닝 오버레이 (약 1.6초)
     ========================================= */
     .intro-overlay {
       position: fixed;
       inset: 0;
-      z-index: 2000;
-      background-color: var(--bg-outer);
+      z-index: 1500;
+      max-width: 440px;
+      margin: 0 auto;
+      background-color: #0B1517;
       display: flex;
-      justify-content: center;
       align-items: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
-      cursor: pointer;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
     }
 
     .intro-overlay.hide {
@@ -180,60 +185,46 @@
       pointer-events: none;
     }
 
-    .intro-stage {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0E1B1E;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .intro-img {
+    .intro-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.56;
-      transform: scale(1.05);
-      animation: introZoom 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: scale(1.06);
+      animation: introZoom 3.5s ease-out forwards;
+      opacity: 0.65;
     }
 
     @keyframes introZoom {
-      from { transform: scale(1.06); }
+      from { transform: scale(1.08); }
       to { transform: scale(1.0); }
     }
 
     .intro-vignette {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(11, 21, 23, 0.18) 0%, rgba(11, 21, 23, 0.78) 100%);
+      background: radial-gradient(circle at center, rgba(11, 21, 23, 0.28) 0%, rgba(11, 21, 23, 0.82) 100%);
       pointer-events: none;
     }
 
     .intro-skip {
       position: absolute;
-      top: 26px;
+      top: 22px;
       right: 22px;
       z-index: 2;
-      background: rgba(18, 35, 39, 0.45);
-      border: 0.5px solid rgba(233, 226, 212, 0.35);
+      background: rgba(18, 35, 39, 0.48);
+      border: 0.5px solid rgba(233, 226, 212, 0.32);
       color: var(--ink-main);
-      padding: 6px 14px;
-      border-radius: 999px;
       font-family: var(--font-en);
       font-size: 11px;
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      backdrop-filter: blur(6px);
     }
 
-    .intro-copy {
+    .intro-content {
       position: relative;
       z-index: 2;
       text-align: center;
@@ -248,37 +239,32 @@
 
     .intro-title {
       font-family: var(--font-en);
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 400;
-      letter-spacing: 5.5px;
+      letter-spacing: 5px;
+      line-height: 1.25;
       color: var(--ink-main);
-      line-height: 1.3;
-      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
     }
 
-    .intro-line {
-      width: 28px;
-      height: 1px;
-      background-color: var(--wine-soft);
-      margin: 18px auto 14px;
-    }
-
-    .intro-date {
+    .intro-sub {
       font-family: var(--font-en);
-      font-size: 13px;
-      letter-spacing: 3.5px;
+      font-size: 12px;
+      letter-spacing: 3.6px;
       color: var(--accent);
+      text-transform: uppercase;
     }
 
     /* =========================================
-       1. 메인 사진 영역 (사진 크게 · 텍스트 절제)
+       1. 풀스크린 메인 커버 (텍스트 절제)
     ========================================= */
     .hero {
       position: relative;
       width: 100%;
       height: 100svh;
-      min-height: 640px;
-      max-height: 920px;
+      min-height: 620px;
+      max-height: 860px;
       background-color: #0E1B1E;
       overflow: hidden;
     }
@@ -298,7 +284,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 42%, #20383C 0%, #0E1B1E 100%);
+      background: radial-gradient(circle at 50% 42%, #1E383D 0%, #0D1A1D 100%);
       color: var(--ink-muted);
       font-family: var(--font-sans);
       font-size: 13px;
@@ -307,17 +293,18 @@
       line-height: 1.85;
     }
 
-    /* 사진을 방해하지 않도록 하단부만 은은히 눌러주는 시네마틱 명암 */
     .hero-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(11, 21, 23, 0.08) 0%,
-        rgba(11, 21, 23, 0.0) 56%,
-        rgba(11, 21, 23, 0.42) 80%,
-        rgba(18, 35, 39, 0.94) 100%
-      );
+      background:
+        radial-gradient(circle at 50% 82%, rgba(192, 160, 120, 0.08) 0%, transparent 55%),
+        linear-gradient(
+          to bottom,
+          rgba(11, 21, 23, 0.16) 0%,
+          rgba(11, 21, 23, 0.0) 42%,
+          rgba(11, 21, 23, 0.25) 68%,
+          rgba(18, 35, 39, 0.92) 100%
+        );
       pointer-events: none;
     }
 
@@ -325,53 +312,52 @@
       position: absolute;
       left: 28px;
       right: 28px;
-      bottom: 42px;
+      bottom: 52px;
+      color: var(--ink-main);
       text-align: center;
     }
 
     .hero-names {
-      font-size: 29px;
+      font-size: 34px;
       font-weight: 400;
       letter-spacing: 6px;
       line-height: 1.3;
-      color: var(--ink-main);
-      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
     }
 
     .hero-names .amp {
       font-family: var(--font-en);
       font-style: italic;
-      font-size: 22px;
-      color: var(--wine-soft);
+      font-size: 27px;
+      font-weight: 400;
+      color: var(--wine-light);
       margin: 0 10px 0 4px;
       letter-spacing: 0;
     }
 
-    .hero-subtitle {
+    .hero-meta {
       font-family: var(--font-en);
-      font-size: 11.5px;
+      font-size: 12px;
       letter-spacing: 3.6px;
-      text-transform: uppercase;
       color: var(--accent);
-      opacity: 0.92;
+      text-transform: uppercase;
     }
 
     /* =========================================
-       2. 인사말 & 양가 표기 & 연락하기
+       2. 인사말 & 양가 가족 표기 (중앙 정렬)
     ========================================= */
     .greeting-section {
       padding: 108px 34px 96px;
       text-align: left;
-      position: relative;
-      background: radial-gradient(circle at 50% 0%, rgba(192, 160, 120, 0.05) 0%, transparent 62%);
+      background: radial-gradient(circle at 80% 10%, rgba(192, 160, 120, 0.04) 0%, transparent 55%);
     }
 
     .greeting-lead {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 400;
       line-height: 1.55;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
       margin-bottom: 40px;
       color: var(--ink-main);
     }
@@ -389,55 +375,49 @@
     }
 
     .greeting-sign {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 500;
       letter-spacing: 1px;
       color: var(--ink-main);
-      margin-bottom: 52px;
+      margin-bottom: 48px;
     }
 
     .family-block {
       border-top: 0.5px solid var(--hairline);
-      padding: 36px 0 0;
+      padding: 32px 0 6px;
       margin-bottom: 26px;
-      text-align: center;
-      font-size: 14px;
-      line-height: 2.35;
+      font-size: 14.5px;
+      line-height: 2.3;
       color: var(--ink-main);
+      text-align: center;
     }
 
     .family-row {
       display: flex;
       align-items: baseline;
       justify-content: center;
-      flex-wrap: wrap;
       gap: 6px;
     }
 
     .family-parents {
       font-weight: 400;
-      color: var(--ink-main);
     }
 
-    .family-hanja {
+    .family-go {
       font-size: 12.5px;
-      color: var(--ink-muted);
-      margin-right: 2px;
+      color: var(--accent);
+      margin-right: 1px;
     }
 
     .family-rel {
       font-family: var(--font-sans);
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--ink-muted);
     }
 
     .family-child {
       font-weight: 500;
       letter-spacing: 1px;
-      color: var(--ink-main);
     }
 
     .contact-trigger-btn {
@@ -448,7 +428,7 @@
       width: 100%;
       padding: 14px 20px;
       background-color: rgba(32, 56, 60, 0.55);
-      border: 0.5px solid rgba(192, 160, 120, 0.35);
+      border: 0.5px solid var(--hairline-strong);
       border-radius: 999px;
       font-family: var(--font-sans);
       font-size: 13.5px;
@@ -461,6 +441,7 @@
 
     .contact-trigger-btn:active {
       background-color: var(--bg-card);
+      border-color: var(--accent);
     }
 
     /* =========================================
@@ -495,7 +476,7 @@
     .profile-photo {
       width: 100%;
       aspect-ratio: 3 / 4;
-      border-radius: 4px;
+      border-radius: 6px;
       overflow: hidden;
       background-color: var(--bg-card);
       border: 0.5px solid var(--hairline);
@@ -566,76 +547,65 @@
     }
 
     /* =========================================
-       4. 우리가 함께한 시간 (두 기념일 + 실시간 카운터)
+       4. 우리가 함께한 시간 (2019.09.08 기준 카운터)
     ========================================= */
-    .time-section {
-      padding: 100px 28px;
-      background: radial-gradient(circle at 50% 35%, rgba(117, 68, 74, 0.12) 0%, transparent 58%),
-                  var(--bg-paper);
+    .counter-section {
+      padding: 96px 28px;
+      background-color: var(--bg-paper);
       text-align: center;
       border-top: 0.5px solid var(--hairline);
       border-bottom: 0.5px solid var(--hairline);
     }
 
-    .time-header {
-      margin-bottom: 40px;
-    }
-
-    .milestones {
+    .milestone-stack {
+      margin: 34px auto 40px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 44px;
+      gap: 14px;
     }
 
     .milestone-item {
-      padding: 4px 12px;
+      text-align: center;
     }
 
     .milestone-date {
       font-family: var(--font-en);
       font-size: 20px;
       font-weight: 400;
-      letter-spacing: 2.8px;
-      line-height: 1.25;
+      letter-spacing: 2.5px;
       color: var(--ink-main);
-      margin-bottom: 6px;
+      line-height: 1.3;
+      margin-bottom: 4px;
     }
 
-    .milestone-ko {
+    .milestone-caption {
       font-family: var(--font-sans);
       font-size: 12.5px;
-      letter-spacing: 0.8px;
       color: var(--ink-muted);
+      letter-spacing: 0.3px;
     }
 
     .milestone-connector {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      margin: 18px 0;
-    }
-
-    .milestone-line {
       width: 0.5px;
-      height: 18px;
-      background-color: var(--hairline);
+      height: 24px;
+      background: linear-gradient(to bottom, var(--accent), var(--wine));
+      opacity: 0.7;
     }
 
-    .counter-caption {
+    .counter-subtitle {
       font-family: var(--font-sans);
-      font-size: 12.5px;
-      letter-spacing: 1px;
-      color: var(--ink-muted);
-      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 18px;
+      letter-spacing: 0.8px;
     }
 
     .counter-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      max-width: 344px;
+      max-width: 348px;
       margin: 0 auto;
     }
 
@@ -643,12 +613,12 @@
       padding: 18px 4px;
       background-color: var(--bg-card);
       border: 0.5px solid var(--hairline);
-      border-radius: 4px;
+      border-radius: 6px;
     }
 
     .counter-num {
       font-family: var(--font-en);
-      font-size: 29px;
+      font-size: 28px;
       font-weight: 400;
       line-height: 1.1;
       color: var(--ink-main);
@@ -658,21 +628,22 @@
 
     .counter-label {
       font-family: var(--font-sans);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--ink-muted);
       letter-spacing: 0.5px;
     }
 
     /* =========================================
-       5. 우리의 장면들 (빈틈없는 가로·세로 리듬 갤러리)
+       5. 우리의 장면들 (14장 빈틈없는 교차 갤러리)
+       - 좌 7장 / 우 7장 (photo4, photo13 가로 4:3)
     ========================================= */
     .gallery-section {
-      padding: 100px 20px 108px;
+      padding: 96px 18px 104px;
       background-color: var(--bg-band);
     }
 
     .gallery-header {
-      padding: 0 8px;
+      padding: 0 10px;
       margin-bottom: 36px;
       display: flex;
       justify-content: space-between;
@@ -685,20 +656,14 @@
       color: var(--ink-muted);
     }
 
-    .scenes-flow {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .scenes-duo {
+    .masonry-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      align-items: stretch;
+      align-items: start;
     }
 
-    .scenes-col {
+    .masonry-col {
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -708,10 +673,18 @@
       position: relative;
       width: 100%;
       overflow: hidden;
+      border-radius: 4px;
       background-color: var(--bg-card);
-      border: 0.5px solid var(--hairline-soft);
-      border-radius: 2px;
+      border: 0.5px solid var(--hairline);
       cursor: pointer;
+    }
+
+    .gallery-item.ratio-portrait {
+      aspect-ratio: 3 / 4;
+    }
+
+    .gallery-item.ratio-landscape {
+      aspect-ratio: 4 / 3;
     }
 
     .gallery-item img {
@@ -726,29 +699,31 @@
       transform: scale(1.03);
     }
 
-    /* 비율 고정: 좌/우 각 컬럼이 세로(3:4) 2장 + 가로(4:3) 1장 조합으로 하단 높이 완벽 일치 */
-    .ratio-wide { aspect-ratio: 16 / 10; }
-    .ratio-v { aspect-ratio: 3 / 4; }
-    .ratio-h { aspect-ratio: 4 / 3; }
-
     /* =========================================
        6. 방명록 (Supabase 연동)
     ========================================= */
     .guestbook-section {
-      padding: 104px 28px;
+      padding: 100px 28px;
       background-color: var(--bg-paper);
       border-top: 0.5px solid var(--hairline);
     }
 
     .guestbook-header {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
 
-    .guestbook-form {
-      background-color: var(--bg-card);
+    .guestbook-desc {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink-sub);
+      margin-top: 10px;
+    }
+
+    .gb-form {
+      background-color: var(--bg-card-deep);
       border: 0.5px solid var(--hairline);
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 20px;
       margin-bottom: 32px;
     }
@@ -763,7 +738,7 @@
     .gb-input,
     .gb-textarea {
       width: 100%;
-      background-color: rgba(18, 35, 39, 0.72);
+      background-color: var(--bg-card);
       border: 0.5px solid var(--hairline);
       border-radius: 4px;
       padding: 11px 13px;
@@ -785,46 +760,35 @@
     }
 
     .gb-textarea {
-      resize: none;
       min-height: 88px;
-      line-height: 1.65;
+      resize: vertical;
       margin-bottom: 12px;
+      line-height: 1.6;
     }
 
     .gb-submit-btn {
       width: 100%;
-      padding: 13px 18px;
-      background-color: var(--wine);
-      border: 0.5px solid rgba(233, 226, 212, 0.22);
+      padding: 13px 16px;
+      background-color: var(--accent);
+      color: #0E1B1E;
+      border: none;
       border-radius: 4px;
-      color: var(--ink-main);
       font-family: var(--font-sans);
       font-size: 13.5px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      transition: background-color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .gb-submit-btn:active {
-      opacity: 0.85;
+      transition: opacity 0.2s ease, background-color 0.25s ease;
     }
 
     .gb-submit-btn:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
-    .gb-status {
-      margin-top: 10px;
-      text-align: center;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      color: var(--wine-soft);
-      display: none;
-    }
-    .gb-status.show {
-      display: block;
+    .gb-submit-btn.done {
+      background-color: var(--wine);
+      color: var(--ink-main);
     }
 
     .gb-list {
@@ -836,26 +800,32 @@
     .gb-empty {
       text-align: center;
       padding: 36px 16px;
+      border: 0.5px solid var(--hairline);
+      border-radius: 8px;
       color: var(--ink-muted);
       font-family: var(--font-sans);
       font-size: 13px;
-      border: 0.5px solid var(--hairline-soft);
-      border-radius: 6px;
-      background-color: rgba(32, 56, 60, 0.35);
+      line-height: 1.7;
     }
 
     .gb-card {
       background-color: var(--bg-card);
       border: 0.5px solid var(--hairline);
-      border-radius: 6px;
-      padding: 18px 18px 16px;
+      border-radius: 8px;
+      padding: 18px 20px;
     }
 
     .gb-card-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       margin-bottom: 10px;
+    }
+
+    .gb-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .gb-author {
@@ -865,16 +835,10 @@
       color: var(--ink-main);
     }
 
-    .gb-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
     .gb-date {
       font-family: var(--font-en);
       font-size: 12.5px;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       color: var(--ink-muted);
     }
 
@@ -882,10 +846,14 @@
       background: none;
       border: none;
       color: var(--ink-muted);
-      font-size: 17px;
+      font-size: 18px;
       line-height: 1;
+      padding: 2px 6px;
       cursor: pointer;
-      padding: 2px 4px;
+    }
+
+    .gb-del-btn:hover {
+      color: var(--wine-light);
     }
 
     .gb-message {
@@ -898,10 +866,10 @@
     }
 
     /* =========================================
-       7. 마음 전하실 곳 (계좌 복사 + 카카오페이)
+       7. 마음 전하실 곳 (계좌 복사 + 카카오페이 송금)
     ========================================= */
     .account-section {
-      padding: 104px 30px;
+      padding: 100px 30px;
       background-color: var(--bg-band);
       border-top: 0.5px solid var(--hairline);
       text-align: center;
@@ -982,12 +950,22 @@
 
     .account-row {
       padding: 16px 4px 20px;
-      border-top: 0.5px solid var(--hairline-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
       font-family: var(--font-sans);
+      border-top: 0.5px solid rgba(233, 226, 212, 0.08);
+    }
+
+    .account-info-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
 
     .account-owner {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--ink-muted);
       margin-bottom: 3px;
     }
@@ -996,7 +974,6 @@
       font-size: 14px;
       color: var(--ink-main);
       letter-spacing: 0.2px;
-      margin-bottom: 12px;
     }
 
     .account-actions {
@@ -1004,43 +981,48 @@
       gap: 8px;
     }
 
-    .copy-btn,
-    .kpay-btn {
+    .copy-btn {
       flex: 1;
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--hairline-strong);
+      color: var(--ink-main);
       padding: 9px 12px;
       border-radius: 4px;
       font-family: var(--font-sans);
       font-size: 12.5px;
       cursor: pointer;
+    }
+
+    .copy-btn:active {
+      border-color: var(--accent);
+    }
+
+    .kakaopay-btn {
+      flex: 1;
+      background-color: #E2C63B;
+      border: none;
+      color: #191919;
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
     }
 
-    .copy-btn {
-      background-color: var(--bg-card);
-      border: 0.5px solid var(--hairline);
-      color: var(--ink-main);
-    }
-
-    .kpay-btn {
-      background-color: rgba(192, 160, 120, 0.16);
-      border: 0.5px solid rgba(192, 160, 120, 0.45);
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .copy-btn:active,
-    .kpay-btn:active {
-      opacity: 0.8;
+    .kakaopay-btn:active {
+      opacity: 0.88;
     }
 
     /* =========================================
-       8. 푸터
+       8. 푸터 (날짜 표기 제거)
     ========================================= */
     footer {
-      padding: 64px 32px 100px;
+      padding: 64px 32px 104px;
       background-color: var(--bg-paper);
       border-top: 0.5px solid var(--hairline);
       text-align: center;
@@ -1051,27 +1033,18 @@
       padding: 15px 20px;
       background-color: var(--bg-card);
       color: var(--ink-main);
-      border: 0.5px solid rgba(192, 160, 120, 0.4);
+      border: 0.5px solid var(--hairline-strong);
       border-radius: 4px;
       font-family: var(--font-sans);
       font-size: 13.5px;
       letter-spacing: 0.4px;
       cursor: pointer;
       margin-bottom: 36px;
+      transition: border-color 0.2s ease;
     }
 
-    .footer-seal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background-color: var(--wine);
-      color: var(--ink-main);
-      font-family: var(--font-en);
-      font-size: 10px;
-      margin-bottom: 14px;
+    .share-btn:active {
+      border-color: var(--accent);
     }
 
     .footer-names {
@@ -1093,37 +1066,26 @@
       gap: 10px;
     }
 
-    .float-btn {
+    .float-circle-btn {
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background-color: rgba(32, 56, 60, 0.88);
+      background-color: rgba(24, 44, 48, 0.88);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 0.5px solid rgba(233, 226, 212, 0.25);
+      border: 0.5px solid var(--hairline-strong);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       color: var(--ink-main);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.25s ease, visibility 0.25s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
-    .float-btn:active {
+    .float-circle-btn:active {
       transform: scale(0.92);
-    }
-
-    .top-btn {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .top-btn.show {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
+      border-color: var(--accent);
     }
 
     .bgm-bars {
@@ -1142,12 +1104,16 @@
       transition: height 0.2s ease, background-color 0.2s ease;
     }
 
-    .bgm-btn.playing .bgm-bars span {
+    .float-circle-btn.playing .bgm-bars span {
       background-color: var(--accent);
       animation: eqBounce 0.9s ease-in-out infinite;
     }
-    .bgm-btn.playing .bgm-bars span:nth-child(2) { animation-delay: 0.2s; }
-    .bgm-btn.playing .bgm-bars span:nth-child(3) { animation-delay: 0.4s; }
+    .float-circle-btn.playing .bgm-bars span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .float-circle-btn.playing .bgm-bars span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
 
     @keyframes eqBounce {
       0%, 100% { height: 4px; }
@@ -1155,25 +1121,24 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bgm-btn.playing .bgm-bars span {
+      .float-circle-btn.playing .bgm-bars span {
         animation: none;
         height: 10px;
       }
     }
 
     /* =========================================
-       연락하기 팝업 모달 (다크 틸 테마)
+       연락하기 팝업 모달 (다크 틸 톤)
     ========================================= */
     .contact-modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background-color: rgba(7, 14, 16, 0.78);
+      background-color: rgba(7, 14, 16, 0.76);
       align-items: center;
       justify-content: center;
       padding: 20px;
-      backdrop-filter: blur(4px);
     }
 
     .contact-modal.active {
@@ -1186,17 +1151,17 @@
       max-height: 86vh;
       overflow-y: auto;
       background-color: var(--bg-band);
-      border: 0.5px solid var(--hairline);
-      border-radius: 10px;
+      border: 0.5px solid var(--hairline-strong);
+      border-radius: 12px;
       padding: 24px 24px 32px;
       position: relative;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     .contact-sheet-header {
       position: relative;
       text-align: center;
-      padding-bottom: 20px;
+      padding-bottom: 22px;
     }
 
     .contact-sheet-title {
@@ -1224,7 +1189,7 @@
     }
 
     .contact-group + .contact-group {
-      margin-top: 26px;
+      margin-top: 28px;
     }
 
     .contact-group-title {
@@ -1272,7 +1237,7 @@
       width: 44px;
       height: 34px;
       border-radius: 999px;
-      border: 0.5px solid var(--hairline);
+      border: 0.5px solid var(--hairline-strong);
       background-color: var(--bg-card);
       color: var(--ink-main);
       display: inline-flex;
@@ -1282,11 +1247,11 @@
     }
 
     .icon-pill-btn:active {
-      background-color: var(--wine);
+      border-color: var(--accent);
     }
 
     /* =========================================
-       갤러리 라이트박스
+       갤러리 라이트박스 모달
     ========================================= */
     .lightbox {
       display: none;
@@ -1313,7 +1278,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--ink-sub);
+      color: var(--ink-main);
       font-family: var(--font-en);
       font-size: 15px;
       letter-spacing: 2px;
@@ -1355,7 +1320,7 @@
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 0.5px solid rgba(233, 226, 212, 0.25);
+      border: 0.5px solid rgba(233, 226, 212, 0.28);
       background-color: rgba(18, 35, 39, 0.65);
       color: var(--ink-main);
       font-size: 22px;
@@ -1374,7 +1339,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       background-color: rgba(32, 56, 60, 0.96);
-      border: 0.5px solid rgba(192, 160, 120, 0.4);
+      border: 0.5px solid var(--accent);
       color: var(--ink-main);
       padding: 10px 20px;
       border-radius: 999px;
@@ -1392,38 +1357,32 @@
     }
   </style>
 </head>
-<body class="intro-lock">
+<body>
 
-  <!-- 미세한 한지 질감 오버레이 -->
-  <div class="paper-texture" aria-hidden="true"></div>
-
-  <!-- [수정 9] 배경음악 파일: GitHub에 bgm.mp3 업로드 시 자동 연결 -->
+  <!-- [수정 9] 배경음악 파일: GitHub 저장소에 bgm.mp3 업로드 시 자동 연결 -->
   <audio id="bgmAudio" src="bgm.mp3" loop preload="metadata"></audio>
 
   <!-- =========================================
-       0. 인트로 오프닝 (OUR NEW CHAPTER · 1.6초)
-       [수정 2-1] GitHub에 intro.jpg 업로드 (없으면 딥 틸 배경)
+       0. 인트로 오프닝 화면 (약 1.6초 유지)
   ========================================= -->
-  <div class="intro-overlay" id="introOverlay" onclick="closeIntro(true)">
-    <div class="intro-stage">
-      <img src="intro.jpg" alt="" class="intro-img" onerror="this.style.display='none';" />
-      <div class="intro-vignette"></div>
-      <button type="button" class="intro-skip" onclick="event.stopPropagation(); closeIntro(true);">SKIP</button>
-      <div class="intro-copy">
-        <p class="intro-title">OUR NEW<br />CHAPTER</p>
-        <div class="intro-line"></div>
-        <p class="intro-date">2026. 09. 04</p>
-      </div>
+  <div class="intro-overlay" id="introOverlay" onclick="dismissIntro(true)">
+    <img src="intro.jpg" alt="" class="intro-bg"
+         onerror="this.style.display='none';" />
+    <div class="intro-vignette"></div>
+    <button type="button" class="intro-skip" onclick="event.stopPropagation(); dismissIntro(true);">SKIP</button>
+    <div class="intro-content">
+      <div class="intro-title">OUR NEW<br />CHAPTER</div>
+      <div class="intro-sub">MARRIAGE ANNOUNCEMENT</div>
     </div>
   </div>
 
   <main class="container" id="top">
 
     <!-- =========================================
-         1. 메인 사진 영역 (사진 크게 · 텍스트 절제)
-         [수정 2-2] GitHub에 main.jpg 업로드
+         1. 풀스크린 메인 커버
     ========================================= -->
     <header class="hero">
+      <!-- [수정 2] GitHub에 main.jpg 파일을 올리면 풀스크린 배경 사진으로 표시됩니다 -->
       <img src="main.jpg" alt="김영호, 이혜신 메인 사진" class="hero-img" fetchpriority="high"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
       <div class="hero-placeholder" style="display:none;">
@@ -1432,7 +1391,7 @@
       <div class="hero-scrim"></div>
       <div class="hero-bottom">
         <h1 class="hero-names">김영호<span class="amp">&amp;</span>이혜신</h1>
-        <p class="hero-subtitle">MARRIAGE ANNOUNCEMENT</p>
+        <p class="hero-meta">MARRIAGE ANNOUNCEMENT</p>
       </div>
     </header>
 
@@ -1460,13 +1419,9 @@
         </p>
       </div>
 
-      <p class="greeting-sign reveal reveal-d2">
-        <span>김영호</span>
-        <span class="wine-seal-dot" aria-hidden="true"></span>
-        <span>이혜신 드림</span>
-      </p>
+      <p class="greeting-sign reveal reveal-d2">김영호 · 이혜신 드림</p>
 
-      <!-- [수정 3] 양가 가족 성함 -->
+      <!-- [수정 3] 양가 가족 성함 (중앙 정렬 · 하단선 없음) -->
       <div class="family-block reveal reveal-d2">
         <div class="family-row">
           <span class="family-parents">김상현 · 장요진</span>
@@ -1474,7 +1429,7 @@
           <span class="family-child">김영호</span>
         </div>
         <div class="family-row">
-          <span class="family-parents"><span class="family-hanja">故</span>이춘원 · 이선화</span>
+          <span class="family-parents"><span class="family-go">故</span> 이춘원 · 이선화</span>
           <span class="family-rel">의 딸</span>
           <span class="family-child">이혜신</span>
         </div>
@@ -1497,7 +1452,7 @@
         <h2 class="section-heading">두 사람을 소개합니다.</h2>
       </div>
 
-      <!-- [수정 4-1] 신랑 프로필 -->
+      <!-- [수정 4-1] 신랑 프로필 (사진: groom.jpg, 생년월일, 소개글) -->
       <article class="profile-card reveal reveal-d1">
         <div class="profile-photo">
           <img src="groom.jpg" alt="신랑 김영호" loading="lazy"
@@ -1520,7 +1475,7 @@
         </div>
       </article>
 
-      <!-- [수정 4-2] 신부 프로필 -->
+      <!-- [수정 4-2] 신부 프로필 (사진: bride.jpg, 생년월일, 소개글) -->
       <article class="profile-card reverse reveal reveal-d2">
         <div class="profile-info">
           <div class="profile-name-row">
@@ -1545,159 +1500,138 @@
     </section>
 
     <!-- =========================================
-         4. 우리가 함께한 시간 (2019.09.08 · 2026.09.04 + 실시간 카운터)
+         4. 우리가 함께한 시간 (2019.09.08 기준 실시간 카운터)
     ========================================= -->
-    <section class="time-section">
-      <div class="time-header reveal">
+    <section class="counter-section">
+      <div class="reveal">
         <p class="eyebrow">OUR TIME</p>
         <h2 class="section-heading">우리가 함께한 시간</h2>
       </div>
 
-      <div class="milestones reveal reveal-d1">
+      <div class="milestone-stack reveal reveal-d1">
         <div class="milestone-item">
           <p class="milestone-date">2019. 09. 08</p>
-          <p class="milestone-ko">만남을 시작한 날</p>
+          <p class="milestone-caption">만남을 시작한 날</p>
         </div>
-
-        <div class="milestone-connector" aria-hidden="true">
-          <span class="milestone-line"></span>
-          <span class="wine-seal-dot"></span>
-          <span class="milestone-line"></span>
-        </div>
-
+        <div class="milestone-connector" aria-hidden="true"></div>
         <div class="milestone-item">
           <p class="milestone-date">2026. 09. 04</p>
-          <p class="milestone-ko">부부가 된 날</p>
+          <p class="milestone-caption">부부가 된 날</p>
         </div>
       </div>
 
-      <p class="counter-caption reveal reveal-d2">함께 보낸 시간</p>
-
-      <div class="counter-grid reveal reveal-d2" aria-live="polite">
-        <div class="counter-unit">
-          <div class="counter-num" id="cnt-days">0</div>
-          <div class="counter-label">일</div>
-        </div>
-        <div class="counter-unit">
-          <div class="counter-num" id="cnt-hours">00</div>
-          <div class="counter-label">시간</div>
-        </div>
-        <div class="counter-unit">
-          <div class="counter-num" id="cnt-mins">00</div>
-          <div class="counter-label">분</div>
-        </div>
-        <div class="counter-unit">
-          <div class="counter-num" id="cnt-secs">00</div>
-          <div class="counter-label">초</div>
+      <div class="reveal reveal-d2">
+        <p class="counter-subtitle">함께 보낸 시간</p>
+        <div class="counter-grid" aria-live="polite">
+          <div class="counter-unit">
+            <div class="counter-num" id="cnt-days">0</div>
+            <div class="counter-label">일</div>
+          </div>
+          <div class="counter-unit">
+            <div class="counter-num" id="cnt-hours">00</div>
+            <div class="counter-label">시간</div>
+          </div>
+          <div class="counter-unit">
+            <div class="counter-num" id="cnt-mins">00</div>
+            <div class="counter-label">분</div>
+          </div>
+          <div class="counter-unit">
+            <div class="counter-num" id="cnt-secs">00</div>
+            <div class="counter-label">초</div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- =========================================
-         5. 우리의 장면들 (가로·세로 리듬 교차 · 여백 ZERO)
-         [수정 5] photo1.jpg ~ photo14.jpg 업로드
-         가로형: photo1, photo3, photo4, photo8, photo9, photo14
-         세로형: photo2, photo5, photo6, photo7, photo10, photo11, photo12, photo13
+         5. 우리의 장면들 (14장 교차 매거진 갤러리)
+         [수정 5] photo4.jpg, photo13.jpg는 가로형(4:3), 나머지는 세로형(3:4)
     ========================================= -->
     <section class="gallery-section">
       <div class="gallery-header reveal">
         <div>
-          <p class="eyebrow">OUR SCENES</p>
+          <p class="eyebrow">SCENES</p>
           <h2 class="section-heading">우리의 장면들</h2>
         </div>
-        <span class="gallery-hint">눌러서 크게 보기</span>
+        <span class="gallery-hint">사진을 눌러 크게 보기</span>
       </div>
 
-      <div class="scenes-flow" id="galleryGrid">
-        <!-- 오프닝 와이드 가로 컷 -->
-        <div class="gallery-item ratio-wide reveal" data-index="0" onclick="openLightbox(0)">
-          <img src="photo1.jpg" alt="우리의 장면 1" loading="lazy"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <div class="placeholder-box" style="display:none;">photo1.jpg<br />(가로 와이드)</div>
-        </div>
-
-        <!-- 상단 2단 교차 블록 (좌: 세로·가로·세로 / 우: 가로·세로·세로 → 하단 높이 동일) -->
-        <div class="scenes-duo reveal reveal-d1">
-          <div class="scenes-col">
-            <div class="gallery-item ratio-v" data-index="1" onclick="openLightbox(1)">
-              <img src="photo2.jpg" alt="우리의 장면 2" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo2.jpg<br />(세로 3:4)</div>
-            </div>
-            <div class="gallery-item ratio-h" data-index="3" onclick="openLightbox(3)">
-              <img src="photo4.jpg" alt="우리의 장면 4" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo4.jpg<br />(가로 4:3)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="5" onclick="openLightbox(5)">
-              <img src="photo6.jpg" alt="우리의 장면 6" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo6.jpg<br />(세로 3:4)</div>
-            </div>
+      <div class="masonry-grid reveal reveal-d1" id="galleryGrid">
+        <!-- 왼쪽 열 (홀수 번호: 1,3,5,7,9,11 세로 + 13 가로) -->
+        <div class="masonry-col">
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(0)">
+            <img src="photo1.jpg" data-idx="0" alt="우리의 장면 1" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo1.jpg<br />(세로 3:4)</div>
           </div>
-
-          <div class="scenes-col">
-            <div class="gallery-item ratio-h" data-index="2" onclick="openLightbox(2)">
-              <img src="photo3.jpg" alt="우리의 장면 3" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo3.jpg<br />(가로 4:3)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="4" onclick="openLightbox(4)">
-              <img src="photo5.jpg" alt="우리의 장면 5" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo5.jpg<br />(세로 3:4)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="6" onclick="openLightbox(6)">
-              <img src="photo7.jpg" alt="우리의 장면 7" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo7.jpg<br />(세로 3:4)</div>
-            </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(2)">
+            <img src="photo3.jpg" data-idx="2" alt="우리의 장면 3" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo3.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(4)">
+            <img src="photo5.jpg" data-idx="4" alt="우리의 장면 5" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo5.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(6)">
+            <img src="photo7.jpg" data-idx="6" alt="우리의 장면 7" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo7.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(8)">
+            <img src="photo9.jpg" data-idx="8" alt="우리의 장면 9" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo9.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(10)">
+            <img src="photo11.jpg" data-idx="10" alt="우리의 장면 11" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo11.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-landscape" onclick="openLightbox(12)">
+            <img src="photo13.jpg" data-idx="12" alt="우리의 장면 13" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo13.jpg<br />(가로 4:3)</div>
           </div>
         </div>
 
-        <!-- 중간 호흡 와이드 가로 컷 -->
-        <div class="gallery-item ratio-wide reveal" data-index="7" onclick="openLightbox(7)">
-          <img src="photo8.jpg" alt="우리의 장면 8" loading="lazy"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-          <div class="placeholder-box" style="display:none;">photo8.jpg<br />(가로 와이드)</div>
-        </div>
-
-        <!-- 하단 2단 교차 블록 (좌: 가로·세로·세로 / 우: 세로·세로·가로 → 하단 높이 동일) -->
-        <div class="scenes-duo reveal reveal-d1">
-          <div class="scenes-col">
-            <div class="gallery-item ratio-h" data-index="8" onclick="openLightbox(8)">
-              <img src="photo9.jpg" alt="우리의 장면 9" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo9.jpg<br />(가로 4:3)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="10" onclick="openLightbox(10)">
-              <img src="photo11.jpg" alt="우리의 장면 11" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo11.jpg<br />(세로 3:4)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="12" onclick="openLightbox(12)">
-              <img src="photo13.jpg" alt="우리의 장면 13" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo13.jpg<br />(세로 3:4)</div>
-            </div>
+        <!-- 오른쪽 열 (짝수 번호: 2 세로 + 4 가로 + 6,8,10,12,14 세로) -->
+        <div class="masonry-col">
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(1)">
+            <img src="photo2.jpg" data-idx="1" alt="우리의 장면 2" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo2.jpg<br />(세로 3:4)</div>
           </div>
-
-          <div class="scenes-col">
-            <div class="gallery-item ratio-v" data-index="9" onclick="openLightbox(9)">
-              <img src="photo10.jpg" alt="우리의 장면 10" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo10.jpg<br />(세로 3:4)</div>
-            </div>
-            <div class="gallery-item ratio-v" data-index="11" onclick="openLightbox(11)">
-              <img src="photo12.jpg" alt="우리의 장면 12" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo12.jpg<br />(세로 3:4)</div>
-            </div>
-            <div class="gallery-item ratio-h" data-index="13" onclick="openLightbox(13)">
-              <img src="photo14.jpg" alt="우리의 장면 14" loading="lazy"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-              <div class="placeholder-box" style="display:none;">photo14.jpg<br />(가로 4:3)</div>
-            </div>
+          <div class="gallery-item ratio-landscape" onclick="openLightbox(3)">
+            <img src="photo4.jpg" data-idx="3" alt="우리의 장면 4" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo4.jpg<br />(가로 4:3)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(5)">
+            <img src="photo6.jpg" data-idx="5" alt="우리의 장면 6" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo6.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(7)">
+            <img src="photo8.jpg" data-idx="7" alt="우리의 장면 8" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo8.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(9)">
+            <img src="photo10.jpg" data-idx="9" alt="우리의 장면 10" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo10.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(11)">
+            <img src="photo12.jpg" data-idx="11" alt="우리의 장면 12" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo12.jpg<br />(세로 3:4)</div>
+          </div>
+          <div class="gallery-item ratio-portrait" onclick="openLightbox(13)">
+            <img src="photo14.jpg" data-idx="13" alt="우리의 장면 14" loading="lazy"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="placeholder-box" style="display:none;">photo14.jpg<br />(세로 3:4)</div>
           </div>
         </div>
       </div>
@@ -1709,17 +1643,17 @@
     <section class="guestbook-section">
       <div class="guestbook-header reveal">
         <p class="eyebrow">GUESTBOOK</p>
-        <h2 class="section-heading">축하의 마음을 남겨주세요</h2>
+        <h2 class="section-heading">축하의 한마디</h2>
+        <p class="guestbook-desc">따뜻한 축하 메시지를 남겨주세요.</p>
       </div>
 
-      <form class="guestbook-form reveal reveal-d1" id="guestbookForm" onsubmit="submitGuestbook(event)">
+      <form class="gb-form reveal reveal-d1" id="guestbookForm" onsubmit="submitGuestbook(event)">
         <div class="gb-row">
           <input type="text" id="gbName" class="gb-input" placeholder="이름" maxlength="20" required />
           <input type="password" id="gbPassword" class="gb-input" placeholder="비밀번호 (삭제용)" maxlength="20" required />
         </div>
-        <textarea id="gbMessage" class="gb-textarea" placeholder="두 사람의 새로운 시작에 따뜻한 한마디를 남겨주세요." maxlength="300" required></textarea>
-        <button type="submit" class="gb-submit-btn" id="gbSubmitBtn">축하 글 남기기</button>
-        <p class="gb-status" id="gbStatus">✦ 축하 메시지가 소중히 기록되었습니다.</p>
+        <textarea id="gbMessage" class="gb-textarea" placeholder="두 사람의 새로운 출발을 축하해 주세요." maxlength="300" required></textarea>
+        <button type="submit" id="gbSubmitBtn" class="gb-submit-btn">축하 글 남기기</button>
       </form>
 
       <div class="gb-list reveal reveal-d2" id="guestbookList">
@@ -1728,7 +1662,7 @@
     </section>
 
     <!-- =========================================
-         7. 마음 전하실 곳 (계좌 복사 + 카카오페이 송금)
+         7. 마음 전하실 곳 (계좌 복사 + 카카오페이)
     ========================================= -->
     <section class="account-section">
       <div class="reveal">
@@ -1740,7 +1674,7 @@
         </p>
       </div>
 
-      <!-- [수정 6] 실제 계좌번호 및 카카오페이 송금 링크(https://qr.kakaopay.com/...) 입력 -->
+      <!-- [수정 6] 실제 은행명·계좌번호와 openKakaoPay('https://qr.kakaopay.com/...') 링크를 입력해 주세요 -->
       <div class="accordion reveal reveal-d1">
         <button type="button" class="accordion-header" onclick="toggleAccordion(this)" aria-expanded="false">
           <span>신랑 측 계좌번호</span>
@@ -1748,11 +1682,15 @@
         </button>
         <div class="accordion-body">
           <div class="account-row">
-            <div class="account-owner">신랑 김영호</div>
-            <div class="account-number">카카오뱅크 3333-00-0000000</div>
+            <div class="account-info-line">
+              <div>
+                <div class="account-owner">신랑 김영호</div>
+                <div class="account-number">카카오뱅크 3333-00-0000000</div>
+              </div>
+            </div>
             <div class="account-actions">
               <button type="button" class="copy-btn" onclick="copyText('카카오뱅크 3333000000000', '계좌번호가 복사되었습니다.')">계좌 복사</button>
-              <button type="button" class="kpay-btn" onclick="openKakaoPay('')">카카오페이 송금</button>
+              <button type="button" class="kakaopay-btn" onclick="openKakaoPay('')">카카오페이</button>
             </div>
           </div>
         </div>
@@ -1765,11 +1703,15 @@
         </button>
         <div class="accordion-body">
           <div class="account-row">
-            <div class="account-owner">신부 이혜신</div>
-            <div class="account-number">토스뱅크 1000-0000-0000</div>
+            <div class="account-info-line">
+              <div>
+                <div class="account-owner">신부 이혜신</div>
+                <div class="account-number">토스뱅크 1000-0000-0000</div>
+              </div>
+            </div>
             <div class="account-actions">
               <button type="button" class="copy-btn" onclick="copyText('토스뱅크 100000000000', '계좌번호가 복사되었습니다.')">계좌 복사</button>
-              <button type="button" class="kpay-btn" onclick="openKakaoPay('')">카카오페이 송금</button>
+              <button type="button" class="kakaopay-btn" onclick="openKakaoPay('')">카카오페이</button>
             </div>
           </div>
         </div>
@@ -1777,26 +1719,25 @@
     </section>
 
     <!-- =========================================
-         8. 푸터
+         8. 푸터 (날짜 표기 제거)
     ========================================= -->
     <footer>
       <button type="button" class="share-btn" onclick="copyText(window.location.href, '알림장 주소가 복사되었습니다.')">
         알림장 주소 복사하기
       </button>
-      <div class="footer-seal" aria-hidden="true">✦</div>
       <p class="footer-names">김영호 · 이혜신</p>
     </footer>
 
   </main>
 
-  <!-- 우측 하단 플로팅 버튼: TOP + BGM -->
+  <!-- 우측 하단 플로팅 버튼: 최상단 이동(TOP) + BGM ON/OFF -->
   <div class="floating-stack">
-    <button type="button" class="float-btn top-btn" id="topBtn" aria-label="맨 위로 이동" onclick="scrollToTop()">
+    <button type="button" class="float-circle-btn" aria-label="맨 위로 이동" onclick="scrollToTop()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="18 15 12 9 6 15"></polyline>
       </svg>
     </button>
-    <button type="button" class="float-btn bgm-btn" id="bgmBtn" aria-label="배경음악 켜기 또는 끄기" onclick="toggleBgm()">
+    <button type="button" class="float-circle-btn" id="bgmBtn" aria-label="배경음악 켜기 또는 끄기" onclick="toggleBgm()">
       <div class="bgm-bars" aria-hidden="true">
         <span></span>
         <span></span>
@@ -1807,7 +1748,7 @@
 
   <!-- =========================================
        연락하기 팝업 모달
-       [수정 7] 신랑측 및 신부 번호를 실제로 수정해 주세요
+       [수정 7] 신랑측 및 신부 연락처의 010-0000-0000을 실제 번호로 수정하세요
   ========================================= -->
   <div class="contact-modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle" onclick="handleModalBackdrop(event, closeContactModal)">
     <div class="contact-sheet">
@@ -1938,34 +1879,34 @@
 
   <script>
     /* =========================================
-       [수정 8] Supabase 방명록 연결 설정 (API 키 오타 수정 반영)
+       [수정 8] Supabase 방명록 연결 정보
+       (Authorization 헤더 없이 apikey만 전송하여 401 오류 해결)
     ========================================= */
     const SUPABASE_URL = 'https://zgfodeackbxzmutsdrzi.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_q_e0ACoh3Fuy2-PjhmGBFw_UabZNee3';
 
     // 만남을 시작한 날: 2019년 9월 8일 00:00 (한국시간)
-    const FIRST_MET_DATE = new Date('2019-09-08T00:00:00+09:00');
+    const START_DATE = new Date('2019-09-08T00:00:00+09:00');
 
     /* -----------------------------------------
-       0. 인트로 오프닝 제어 (1.6초 자동 종료)
+       0. 인트로 오프닝 (약 1.6초 자동 전환)
     ----------------------------------------- */
     const introOverlay = document.getElementById('introOverlay');
     let introClosed = false;
 
-    function closeIntro(fromUserClick) {
+    function dismissIntro(fromUserGesture) {
       if (introClosed) return;
       introClosed = true;
       introOverlay.classList.add('hide');
-      document.body.classList.remove('intro-lock');
-      if (fromUserClick) {
+      if (fromUserGesture) {
         tryStartBgm();
       }
     }
 
-    setTimeout(() => closeIntro(false), 1600);
+    setTimeout(() => dismissIntro(false), 1600);
 
     /* -----------------------------------------
-       1. 실시간 일 / 시간 / 분 / 초 카운터
+       1. 실시간 일/시간/분/초 카운터
     ----------------------------------------- */
     function pad2(n) {
       return String(n).padStart(2, '0');
@@ -1973,14 +1914,14 @@
 
     function updateCounter() {
       const now = new Date();
-      const absMs = Math.abs(now - FIRST_MET_DATE);
+      const absMs = Math.abs(now - START_DATE);
 
       const days = Math.floor(absMs / (1000 * 60 * 60 * 24));
       const hours = Math.floor((absMs / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((absMs / (1000 * 60)) % 60);
       const secs = Math.floor((absMs / 1000) % 60);
 
-      document.getElementById('cnt-days').textContent = days.toLocaleString('ko-KR');
+      document.getElementById('cnt-days').textContent = days;
       document.getElementById('cnt-hours').textContent = pad2(hours);
       document.getElementById('cnt-mins').textContent = pad2(mins);
       document.getElementById('cnt-secs').textContent = pad2(secs);
@@ -1989,7 +1930,7 @@
     setInterval(updateCounter, 1000);
 
     /* -----------------------------------------
-       2. 스크롤 떠오름(Reveal) + TOP 버튼 표시
+       2. 스크롤 떠오름 애니메이션 (Stagger Reveal)
     ----------------------------------------- */
     const revealEls = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
@@ -2006,18 +1947,13 @@
       revealEls.forEach((el) => el.classList.add('visible'));
     }
 
-    const topBtn = document.getElementById('topBtn');
-    window.addEventListener('scroll', () => {
-      topBtn.classList.toggle('show', window.scrollY > 360);
-    }, { passive: true });
-
+    /* -----------------------------------------
+       3. 우측 하단 TOP 이동 & BGM 제어
+    ----------------------------------------- */
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /* -----------------------------------------
-       3. BGM 재생 제어
-    ----------------------------------------- */
     const bgmAudio = document.getElementById('bgmAudio');
     const bgmBtn = document.getElementById('bgmBtn');
     let isPlaying = false;
@@ -2056,6 +1992,7 @@
       }
     }
 
+    window.addEventListener('load', tryStartBgm);
     function handleFirstGesture(e) {
       if (e.target.closest('#bgmBtn')) return;
       tryStartBgm();
@@ -2066,12 +2003,171 @@
     document.addEventListener('touchstart', handleFirstGesture, { passive: true });
 
     /* -----------------------------------------
-       4. 갤러리 라이트박스 (photo1 ~ photo14 순서 정렬)
+       4. Supabase 방명록 (조회 / 등록 / 삭제)
+       - 새 Publishable Key 규격에 맞춰 apikey 헤더만 전송
     ----------------------------------------- */
-    const galleryItems = Array.from(document.querySelectorAll('#galleryGrid .gallery-item'))
-      .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
-    const galleryImgs = galleryItems.map((el) => el.querySelector('img'));
+    async function sbFetch(path, options = {}) {
+      const res = await fetch(`${SUPABASE_URL}${path}`, {
+        ...options,
+        headers: {
+          apikey: SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        console.error('Supabase 오류:', res.status, errBody);
+        throw new Error(`${res.status} ${errBody}`);
+      }
+      return res;
+    }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatGbDate(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = pad2(d.getMonth() + 1);
+      const day = pad2(d.getDate());
+      return `${y}.${m}.${day}`;
+    }
+
+    async function loadGuestbook() {
+      const listEl = document.getElementById('guestbookList');
+      try {
+        const res = await sbFetch('/rest/v1/guestbook?select=id,name,message,created_at&order=created_at.desc');
+        const rows = await res.json();
+
+        if (!rows || rows.length === 0) {
+          listEl.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨주세요.</div>';
+          return;
+        }
+
+        listEl.innerHTML = rows.map((row) => `
+          <article class="gb-card">
+            <div class="gb-card-top">
+              <div class="gb-author-wrap">
+                <span class="seal-dot" aria-hidden="true"></span>
+                <span class="gb-author">${escapeHtml(row.name)}</span>
+                <span class="gb-date">${formatGbDate(row.created_at)}</span>
+              </div>
+              <button type="button" class="gb-del-btn" aria-label="방명록 삭제" onclick="deleteGuestbook(${Number(row.id)})">&times;</button>
+            </div>
+            <p class="gb-message">${escapeHtml(row.message)}</p>
+          </article>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<div class="gb-empty">방명록을 불러오지 못했습니다. (Supabase 정책 설정을 확인해 주세요)</div>';
+      }
+    }
+
+    async function submitGuestbook(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('gbName');
+      const pwInput = document.getElementById('gbPassword');
+      const msgInput = document.getElementById('gbMessage');
+      const submitBtn = document.getElementById('gbSubmitBtn');
+
+      const name = nameInput.value.trim();
+      const password = pwInput.value.trim();
+      const message = msgInput.value.trim();
+
+      if (!name || !password || !message) {
+        showToast('이름, 비밀번호, 내용을 모두 입력해 주세요.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '등록 중...';
+
+      try {
+        await sbFetch('/rest/v1/guestbook', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ name, password, message })
+        });
+
+        nameInput.value = '';
+        pwInput.value = '';
+        msgInput.value = '';
+
+        submitBtn.classList.add('done');
+        submitBtn.textContent = '마음이 전해졌습니다';
+        showToast('축하 메시지가 등록되었습니다.');
+        await loadGuestbook();
+
+        setTimeout(() => {
+          submitBtn.classList.remove('done');
+          submitBtn.textContent = '축하 글 남기기';
+          submitBtn.disabled = false;
+        }, 1600);
+      } catch (err) {
+        showToast('등록에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        submitBtn.textContent = '축하 글 남기기';
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function deleteGuestbook(id) {
+      const pw = prompt('작성 시 입력한 비밀번호를 입력해 주세요.');
+      if (pw === null) return;
+      const trimmedPw = pw.trim();
+      if (!trimmedPw) {
+        showToast('비밀번호를 입력해 주세요.');
+        return;
+      }
+
+      try {
+        const res = await sbFetch('/rest/v1/rpc/delete_guestbook_entry', {
+          method: 'POST',
+          body: JSON.stringify({ entry_id: id, entry_pw: trimmedPw })
+        });
+        const deleted = await res.json();
+        if (deleted === true) {
+          showToast('방명록이 삭제되었습니다.');
+          loadGuestbook();
+        } else {
+          showToast('비밀번호가 일치하지 않습니다.');
+        }
+      } catch (err) {
+        showToast('삭제 중 오류가 발생했습니다.');
+      }
+    }
+
+    loadGuestbook();
+
+    /* -----------------------------------------
+       5. 연락하기 팝업 모달
+    ----------------------------------------- */
+    const contactModal = document.getElementById('contactModal');
+    function openContactModal() {
+      contactModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeContactModal() {
+      contactModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    function handleModalBackdrop(event, closeFn) {
+      if (event.target === event.currentTarget) {
+        closeFn();
+      }
+    }
+
+    /* -----------------------------------------
+       6. 갤러리 라이트박스 (photo1 ~ photo14 순서 보장)
+    ----------------------------------------- */
+    const galleryImgs = Array.from(document.querySelectorAll('#galleryGrid .gallery-item img'))
+      .sort((a, b) => Number(a.dataset.idx) - Number(b.dataset.idx));
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCounter = document.getElementById('lightboxCounter');
@@ -2106,6 +2202,17 @@
       renderLightbox();
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (lightbox.classList.contains('active')) closeLightbox();
+        if (contactModal.classList.contains('active')) closeContactModal();
+      }
+      if (lightbox.classList.contains('active')) {
+        if (e.key === 'ArrowLeft') moveLightbox(-1);
+        if (e.key === 'ArrowRight') moveLightbox(1);
+      }
+    });
+
     let touchStartX = 0;
     const lightboxStage = document.getElementById('lightboxStage');
     lightboxStage.addEventListener('touchstart', (e) => {
@@ -2119,159 +2226,7 @@
     }, { passive: true });
 
     /* -----------------------------------------
-       5. 연락하기 모달
-    ----------------------------------------- */
-    const contactModal = document.getElementById('contactModal');
-    function openContactModal() {
-      contactModal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeContactModal() {
-      contactModal.classList.remove('active');
-      document.body.style.overflow = '';
-    }
-    function handleModalBackdrop(event, closeFn) {
-      if (event.target === event.currentTarget) closeFn();
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (lightbox.classList.contains('active')) closeLightbox();
-        if (contactModal.classList.contains('active')) closeContactModal();
-      }
-      if (lightbox.classList.contains('active')) {
-        if (e.key === 'ArrowLeft') moveLightbox(-1);
-        if (e.key === 'ArrowRight') moveLightbox(1);
-      }
-    });
-
-    /* -----------------------------------------
-       6. Supabase 방명록 (조회 · 작성 · 비밀번호 삭제)
-    ----------------------------------------- */
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function formatGbDate(isoStr) {
-      const d = new Date(isoStr);
-      if (isNaN(d.getTime())) return '';
-      return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
-    }
-
-    async function loadGuestbook() {
-      const listEl = document.getElementById('guestbookList');
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/guestbook?select=id,name,message,created_at&order=created_at.desc`, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`
-          }
-        });
-        if (!res.ok) throw new Error('Fetch failed');
-        const rows = await res.json();
-
-        if (!rows.length) {
-          listEl.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨주세요.</div>';
-          return;
-        }
-
-        listEl.innerHTML = rows.map((row) => `
-          <article class="gb-card">
-            <div class="gb-card-top">
-              <span class="gb-author">${escapeHtml(row.name)}</span>
-              <div class="gb-meta-right">
-                <span class="gb-date">${formatGbDate(row.created_at)}</span>
-                <button type="button" class="gb-del-btn" aria-label="삭제" onclick="deleteGuestbook(${row.id})">&times;</button>
-              </div>
-            </div>
-            <p class="gb-message">${escapeHtml(row.message)}</p>
-          </article>
-        `).join('');
-      } catch (err) {
-        listEl.innerHTML = '<div class="gb-empty">방명록을 불러오지 못했습니다. (Supabase 정책 설정을 확인해 주세요)</div>';
-      }
-    }
-
-    async function submitGuestbook(event) {
-      event.preventDefault();
-      const nameInput = document.getElementById('gbName');
-      const pwInput = document.getElementById('gbPassword');
-      const msgInput = document.getElementById('gbMessage');
-      const btn = document.getElementById('gbSubmitBtn');
-      const statusEl = document.getElementById('gbStatus');
-
-      const name = nameInput.value.trim();
-      const password = pwInput.value.trim();
-      const message = msgInput.value.trim();
-      if (!name || !password || !message) return;
-
-      btn.disabled = true;
-      btn.textContent = '남기는 중...';
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/guestbook`, {
-          method: 'POST',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify({ name, password, message })
-        });
-        if (!res.ok) throw new Error('Insert failed');
-
-        nameInput.value = '';
-        pwInput.value = '';
-        msgInput.value = '';
-        statusEl.classList.add('show');
-        setTimeout(() => statusEl.classList.remove('show'), 4000);
-        showToast('축하 메시지가 등록되었습니다.');
-        await loadGuestbook();
-      } catch (err) {
-        showToast('등록에 실패했습니다. 잠시 후 다시 시도해 주세요.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '축하 글 남기기';
-      }
-    }
-
-    async function deleteGuestbook(id) {
-      const pw = prompt('작성 시 입력한 비밀번호를 입력해 주세요.');
-      if (pw === null || !pw.trim()) return;
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_guestbook_entry`, {
-          method: 'POST',
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ entry_id: id, entry_pw: pw.trim() })
-        });
-        if (!res.ok) throw new Error('Delete failed');
-        const deleted = await res.json();
-        if (deleted) {
-          showToast('메시지가 삭제되었습니다.');
-          await loadGuestbook();
-        } else {
-          showToast('비밀번호가 일치하지 않습니다.');
-        }
-      } catch (err) {
-        showToast('삭제 중 오류가 발생했습니다.');
-      }
-    }
-
-    loadGuestbook();
-
-    /* -----------------------------------------
-       7. 계좌 아코디언 · 복사 · 카카오페이 송금
+       7. 계좌 아코디언 & 복사 & 카카오페이 송금
     ----------------------------------------- */
     function toggleAccordion(btn) {
       const parent = btn.parentElement;
@@ -2282,7 +2237,7 @@
 
     function openKakaoPay(url) {
       if (!url) {
-        showToast('카카오페이 송금 링크를 아직 연결하지 않았습니다.');
+        showToast('카카오페이 송금 링크가 아직 연결되지 않았습니다.');
         return;
       }
       window.open(url, '_blank', 'noopener,noreferrer');
