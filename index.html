@@ -1390,6 +1390,80 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* =========================================
+       방명록 추가 스타일 (전체 보기 버튼 · 팝업) / 섹션 배경 교차
+    ========================================= */
+    .account-section { background-color: var(--bg-paper); }
+    .guestbook-section { background-color: var(--bg-band); }
+
+    .gb-more {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: none;
+      border: 0.5px solid var(--hairline);
+      border-radius: 4px;
+      color: var(--ink-sub);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .gb-more[hidden] { display: none; }
+    .gb-more:active { background-color: var(--bg-card); }
+
+    .gb-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(7, 14, 16, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .gb-modal.active { display: flex; }
+    .gb-sheet {
+      width: 100%;
+      max-width: 400px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-paper);
+      border: 0.5px solid var(--hairline);
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .gb-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .gb-sheet-head h3 {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-main);
+    }
+    .gb-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: none;
+      font-size: 24px;
+      font-weight: 300;
+      color: var(--ink-sub);
+      cursor: pointer;
+    }
+    .gb-sheet-body {
+      padding: 16px 16px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
   </style>
 </head>
 <body class="intro-lock">
@@ -1715,31 +1789,7 @@
     </section>
 
     <!-- =========================================
-         6. 방명록 (Supabase 실시간 연동)
-    ========================================= -->
-    <section class="guestbook-section">
-      <div class="guestbook-header reveal">
-        <p class="eyebrow">GUESTBOOK</p>
-        <h2 class="section-heading">축하의 마음을 남겨주세요</h2>
-      </div>
-
-      <form class="guestbook-form reveal reveal-d1" id="guestbookForm" onsubmit="submitGuestbook(event)">
-        <div class="gb-row">
-          <input type="text" id="gbName" class="gb-input" placeholder="이름" maxlength="20" required />
-          <input type="password" id="gbPassword" class="gb-input" placeholder="비밀번호 (삭제용)" maxlength="20" required />
-        </div>
-        <textarea id="gbMessage" class="gb-textarea" placeholder="두 사람의 새로운 시작에 따뜻한 한마디를 남겨주세요." maxlength="300" required></textarea>
-        <button type="submit" class="gb-submit-btn" id="gbSubmitBtn">축하 글 남기기</button>
-        <p class="gb-status" id="gbStatus">✦ 축하 메시지가 소중히 기록되었습니다.</p>
-      </form>
-
-      <div class="gb-list reveal reveal-d2" id="guestbookList">
-        <div class="gb-empty">방명록을 불러오는 중입니다...</div>
-      </div>
-    </section>
-
-    <!-- =========================================
-         7. 마음 전하실 곳 (계좌 복사 + 카카오페이 송금)
+         6. 마음 전하실 곳 (계좌 복사 + 카카오페이 송금)
     ========================================= -->
     <section class="account-section">
       <div class="reveal">
@@ -1785,6 +1835,31 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- =========================================
+         7. 방명록 (최근 5개 + 전체 보기, Supabase 연동)
+    ========================================= -->
+    <section class="guestbook-section">
+      <div class="guestbook-header reveal">
+        <p class="eyebrow">GUESTBOOK</p>
+        <h2 class="section-heading">축하의 마음을 남겨주세요</h2>
+      </div>
+
+      <form class="guestbook-form reveal reveal-d1" id="guestbookForm" onsubmit="submitGuestbook(event)">
+        <div class="gb-row">
+          <input type="text" id="gbName" class="gb-input" placeholder="이름" maxlength="20" required />
+          <input type="password" id="gbPassword" class="gb-input" placeholder="비밀번호 (삭제용)" maxlength="20" required />
+        </div>
+        <textarea id="gbMessage" class="gb-textarea" placeholder="두 사람의 새로운 시작에 따뜻한 한마디를 남겨주세요." maxlength="300" required></textarea>
+        <button type="submit" class="gb-submit-btn" id="gbSubmitBtn">축하 글 남기기</button>
+        <p class="gb-status" id="gbStatus">✦ 축하 메시지가 소중히 기록되었습니다.</p>
+      </form>
+
+      <div class="gb-list reveal reveal-d2" id="guestbookList">
+        <div class="gb-empty">방명록을 불러오는 중입니다...</div>
+      </div>
+      <button type="button" class="gb-more" id="gbAllBtn" hidden onclick="openGbModal()">방명록 전체 보기</button>
     </section>
 
     <!-- =========================================
@@ -1941,6 +2016,20 @@
       <button type="button" class="lightbox-nav lightbox-prev" aria-label="이전 사진" onclick="moveLightbox(-1)">&#8249;</button>
       <img id="lightboxImg" class="lightbox-img" src="" alt="확대 사진" />
       <button type="button" class="lightbox-nav lightbox-next" aria-label="다음 사진" onclick="moveLightbox(1)">&#8250;</button>
+    </div>
+  </div>
+
+  <!-- 방명록 전체 보기 팝업 -->
+  <div class="gb-modal" id="gbModal" role="dialog" aria-modal="true" aria-label="방명록 전체 보기" onclick="handleModalBackdrop(event, closeGbModal)">
+    <div class="gb-sheet">
+      <div class="gb-sheet-head">
+        <h3>방명록 전체 보기</h3>
+        <button type="button" class="gb-close" aria-label="닫기" onclick="closeGbModal()">&times;</button>
+      </div>
+      <div class="gb-sheet-body">
+        <div class="gb-list" id="gbAllList"></div>
+        <button type="button" class="gb-more" id="gbAllMore" hidden onclick="loadAllGuestbook()">더 보기</button>
+      </div>
     </div>
   </div>
 
@@ -2174,38 +2263,86 @@
       return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
     }
 
+    const GB_RECENT = 5;   // 방명록 섹션에 항상 보이는 개수
+    const GB_PAGE = 20;    // 전체 보기 팝업에서 한 번에 불러오는 개수
+    let gbAllShown = 0;
+
+    function gbCardHtml(row) {
+      return `
+        <article class="gb-card">
+          <div class="gb-card-top">
+            <span class="gb-author">${escapeHtml(row.name)}</span>
+            <div class="gb-meta-right">
+              <span class="gb-date">${formatGbDate(row.created_at)}</span>
+              <button type="button" class="gb-del-btn" aria-label="삭제" onclick="deleteGuestbook(${Number(row.id)})">&times;</button>
+            </div>
+          </div>
+          <p class="gb-message">${escapeHtml(row.message)}</p>
+        </article>`;
+    }
+
+    async function gbFetch(limit, offset) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/guestbook?select=id,name,message,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`, {
+        headers: { apikey: SUPABASE_KEY }
+      });
+      if (!res.ok) { console.error('조회 실패', res.status, await res.text()); throw new Error('Fetch failed'); }
+      return res.json();
+    }
+
+    // 방명록 섹션: 최근 5개만
     async function loadGuestbook() {
       const listEl = document.getElementById('guestbookList');
+      const allBtn = document.getElementById('gbAllBtn');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/guestbook?select=id,name,message,created_at&order=created_at.desc`, {
-          headers: {
-            apikey: SUPABASE_KEY,
-          }
-        });
-        if (!res.ok) throw new Error('Fetch failed');
-        const rows = await res.json();
-
+        const rows = await gbFetch(GB_RECENT + 1, 0);
         if (!rows.length) {
           listEl.innerHTML = '<div class="gb-empty">첫 번째 축하 메시지를 남겨주세요.</div>';
+          allBtn.hidden = true;
           return;
         }
-
-        listEl.innerHTML = rows.map((row) => `
-          <article class="gb-card">
-            <div class="gb-card-top">
-              <span class="gb-author">${escapeHtml(row.name)}</span>
-              <div class="gb-meta-right">
-                <span class="gb-date">${formatGbDate(row.created_at)}</span>
-                <button type="button" class="gb-del-btn" aria-label="삭제" onclick="deleteGuestbook(${row.id})">&times;</button>
-              </div>
-            </div>
-            <p class="gb-message">${escapeHtml(row.message)}</p>
-          </article>
-        `).join('');
+        listEl.innerHTML = rows.slice(0, GB_RECENT).map(gbCardHtml).join('');
+        allBtn.hidden = rows.length <= GB_RECENT;
       } catch (err) {
-        listEl.innerHTML = '<div class="gb-empty">방명록을 불러오지 못했습니다. (Supabase 정책 설정을 확인해 주세요)</div>';
+        listEl.innerHTML = '<div class="gb-empty">방명록을 불러오지 못했습니다.</div>';
       }
     }
+
+    // 전체 보기 팝업
+    function openGbModal() {
+      resetGbModal();
+      document.getElementById('gbModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGbModal() {
+      document.getElementById('gbModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function resetGbModal() {
+      document.getElementById('gbAllList').innerHTML = '';
+      document.getElementById('gbAllMore').hidden = true;
+      gbAllShown = 0;
+      return loadAllGuestbook();
+    }
+
+    async function loadAllGuestbook() {
+      const listEl = document.getElementById('gbAllList');
+      const moreBtn = document.getElementById('gbAllMore');
+      try {
+        const rows = await gbFetch(GB_PAGE + 1, gbAllShown);
+        const visible = rows.slice(0, GB_PAGE);
+        listEl.insertAdjacentHTML('beforeend', visible.map(gbCardHtml).join(''));
+        gbAllShown += visible.length;
+        moreBtn.hidden = rows.length <= GB_PAGE;
+      } catch (err) {
+        showToast('방명록을 불러오지 못했습니다.');
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeGbModal();
+    });
 
     async function submitGuestbook(event) {
       event.preventDefault();
@@ -2233,7 +2370,7 @@
           },
           body: JSON.stringify({ name, password, message })
         });
-        if (!res.ok) throw new Error('Insert failed');
+        if (!res.ok) { console.error('등록 실패', res.status, await res.text()); throw new Error('Insert failed'); }
 
         nameInput.value = '';
         pwInput.value = '';
@@ -2263,11 +2400,14 @@
           },
           body: JSON.stringify({ entry_id: id, entry_pw: pw.trim() })
         });
-        if (!res.ok) throw new Error('Delete failed');
+        if (!res.ok) { console.error('삭제 실패', res.status, await res.text()); throw new Error('Delete failed'); }
         const deleted = await res.json();
         if (deleted) {
           showToast('메시지가 삭제되었습니다.');
           await loadGuestbook();
+          if (document.getElementById('gbModal').classList.contains('active')) {
+            await resetGbModal();
+          }
         } else {
           showToast('비밀번호가 일치하지 않습니다.');
         }
