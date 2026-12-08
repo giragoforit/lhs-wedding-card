@@ -1529,12 +1529,18 @@
          2. 인사말 & 양가 표기 & 연락하기
     ========================================= -->
     <section class="greeting-section">
-      <h2 class="greeting-lead reveal">
-        서로의 계절을 함께한 지<br />
-        어느덧 8년
+      <p class="greeting-prologue reveal">
+        서로 다른 모습으로 살아온 두 사람은,<br />
+        서로의 다름마저 사랑하는 법을 배워가며
+      </p>
+
+      <h2 class="greeting-lead reveal reveal-d1">
+        이제 같은 방향을 바라보려 합니다.
       </h2>
 
-      <div class="greeting-body reveal reveal-d1">
+      <div class="greeting-wine-divider reveal reveal-d1" aria-hidden="true"></div>
+
+      <div class="greeting-body reveal reveal-d2">
         <p>
           이제는 연인이 아닌 부부로서<br />
           같은 길을 걸어가려 합니다.
@@ -1560,27 +1566,23 @@
         </p>
       </div>
 
-      <p class="greeting-sign reveal reveal-d2">
-        <span>김영호</span>
-        <span class="wine-seal-dot" aria-hidden="true"></span>
-        <span>이혜신 드림</span>
-      </p>
+      <p class="greeting-sign reveal">김영호 · 이혜신 드림</p>
 
-      <!-- [수정 3] 양가 가족 성함 -->
-      <div class="family-block reveal reveal-d2">
-        <div class="family-row">
+      <!-- 양가 가족 성함 -->
+      <div class="family-block reveal" style="text-align: center; border-bottom: none; padding-bottom: 0; margin-bottom: 26px;">
+        <div class="family-row" style="justify-content: center;">
           <span class="family-parents">김상현 · 장요진</span>
           <span class="family-rel">의 아들</span>
           <span class="family-child">김영호</span>
         </div>
-        <div class="family-row">
-          <span class="family-parents"><span class="family-hanja">故</span>이춘원 · 이선화</span>
+        <div class="family-row" style="justify-content: center;">
+          <span class="family-parents">故 이춘원 · 이선화</span>
           <span class="family-rel">의 딸</span>
           <span class="family-child">이혜신</span>
         </div>
       </div>
 
-      <button type="button" class="contact-trigger-btn reveal reveal-d3" onclick="openContactModal()">
+      <button type="button" class="contact-trigger-btn reveal" onclick="openContactModal()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
         </svg>
