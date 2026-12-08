@@ -1564,10 +1564,10 @@
 
       <p class="greeting-sign reveal">김영호 · 이혜신 드림</p>
 
-      <!-- 양가 가족 성함 -->
+<!-- 양가 가족 성함 -->
       <div class="family-block reveal" style="text-align: center; border-bottom: none; padding-bottom: 0; margin-bottom: 26px;">
         <div class="family-row" style="justify-content: center;">
-          <span class="family-parents">김상현 · 장요진</span>
+          <span class="family-parents" id="groomParents">김동환 · 장요진</span>
           <span class="family-rel">의 아들</span>
           <span class="family-child">김영호</span>
         </div>
@@ -2491,4 +2491,15 @@
     }
   </script>
 </body>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('f') === '2') {
+        const groomParentsEl = document.getElementById('groomParents');
+        if (groomParentsEl) {
+          groomParentsEl.textContent = '김상현 · 배민경';
+        }
+      }
+    })();
+  </script>
 </html>
