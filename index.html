@@ -2116,7 +2116,6 @@
       document.removeEventListener('touchstart', handleFirstGesture);
     }
     document.addEventListener('click', handleFirstGesture, { passive: true });
-    document.addEventListener('touchstart', handleFirstGesture, { passive: true });
 
     /* -----------------------------------------
        4. 갤러리 라이트박스 (photo1 ~ photo14 순서 정렬)
@@ -2139,7 +2138,7 @@
 
     function openLightbox(index) {
       const target = galleryImgs[index];
-      if (!target || !target.complete || target.naturalWidth === 0) {
+        if (!target || (target.complete && target.naturalWidth === 0)) {
         showToast('사진 파일을 업로드하면 크게 볼 수 있습니다.');
         return;
       }
