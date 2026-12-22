@@ -2434,5 +2434,26 @@
       }
     })();
   </script>
+<script>
+  // 메인 사진 높이 고정 (스크롤 시 확대 방지)
+  (function () {
+    const hero = document.querySelector('.hero');
+    let lastWidth = window.innerWidth;
+
+    function lockHeroHeight() {
+      hero.style.height = '';
+      hero.style.height = hero.offsetHeight + 'px';
+    }
+    lockHeroHeight();
+
+    // 화면을 가로/세로로 돌릴 때만 다시 계산
+    window.addEventListener('resize', () => {
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        lockHeroHeight();
+      }
+    });
+  })();
+</script>
 </body>
 </html>
