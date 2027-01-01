@@ -1484,6 +1484,15 @@
     .hero {
       z-index: 801;
     }
+    .gallery-section, .lightbox {
+  touch-action: pan-x pan-y;
+}
+.gallery-section img, .lightbox img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
   </style>
 </head>
 <body class="intro-lock">
@@ -2454,6 +2463,16 @@
       }
     });
   })();
+</script>
+  <script>
+  document.querySelectorAll('.gallery-section, .lightbox').forEach((el) => {
+    ['gesturestart', 'gesturechange', 'contextmenu'].forEach((type) => {
+      el.addEventListener(type, (e) => e.preventDefault());
+    });
+    el.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  });
 </script>
 </body>
 </html>
